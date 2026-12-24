@@ -106,7 +106,7 @@ class CarbonCalculatorService
         if ($diff < 0 && $prunedG <= 0) {
             return [
                 'status' => 'danger',
-                'message' => 'Ukuran lebih rendah dari minggu sebelumnya. Periksa kembali angka atau catat berat pangkasan.',
+                'message' => __('app.carbon_anomaly_drop'),
             ];
         }
 
@@ -115,13 +115,13 @@ class CarbonCalculatorService
             $formattedExp = round($expectedDiff, 1);
             return [
                 'status' => 'warning',
-                'message' => "Lonjakan pertumbuhan tidak biasa (+{$formattedDiff} cm; estimasi normal ~{$formattedExp} cm). Periksa sebelum menyimpan.",
+                'message' => __('app.carbon_anomaly_jump', ['diff' => $formattedDiff, 'exp' => $formattedExp]),
             ];
         }
 
         return [
             'status' => 'ok',
-            'message' => 'Pertumbuhan terlihat normal.',
+            'message' => __('app.carbon_anomaly_ok'),
         ];
     }
 }

@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Input & Edit Perkembangan Bulanan')
+@section('title', __('app.update_page_title'))
 
 @push('styles')
 <style>
@@ -9,13 +9,18 @@
         gap: 0 12px;
         grid-template-columns: 1fr 1fr;
     }
+    @media(max-width: 600px) {
+        .two { grid-template-columns: 1fr; }
+    }
     .seg {
         display: flex;
         gap: 6px;
+        flex-wrap: wrap;
     }
     .seg label {
         margin: 0;
         flex: 1;
+        min-width: 96px;
     }
     .seg input {
         position: absolute;
@@ -40,6 +45,9 @@
     .form-grid {
         display: grid;
         gap: 16px;
+    }
+    .form-grid > * {
+        min-width: 0;
     }
     @media(min-width: 860px) {
         .form-grid {
@@ -136,12 +144,12 @@
 <section>
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <div>
-            <h1>Input & Edit Perkembangan Bulanan</h1>
+            <h1>{{ __('app.update_page_title') }}</h1>
             <p class="fine" style="margin:2px 0 0;">
-                Admin dan staf lapangan dapat menginput bulan baru maupun <b>mengedit riwayat data bulan sebelumnya</b> kapan saja.
+                {!! __('app.update_sub') !!}
             </p>
         </div>
-        <a href="{{ route('admin.trees') }}" class="btn alt">← Kembali ke Daftar Pohon</a>
+        <a href="{{ route('admin.trees') }}" class="btn alt">{{ __('app.btn_back_trees') }}</a>
     </div>
 
     @if ($errors->any())
@@ -158,17 +166,17 @@
         <div class="card" style="text-align:center; padding:48px 24px; max-width:600px; margin:24px auto;">
             <div style="font-size:48px; margin-bottom:12px;">🌱</div>
             <h2 style="font-family:'Bricolage Grotesque',sans-serif; color:var(--moss); font-size:22px; margin-bottom:8px;">
-                Belum Ada Pohon Terdaftar
+                {{ __('app.no_trees_heading') }}
             </h2>
             <p class="fine" style="font-size:14.5px; line-height:1.6; margin-bottom:20px;">
-                Anda belum mendaftarkan pohon adopsi di sistem. Silakan tambahkan pohon baru terlebih dahulu sebelum melakukan input perkembangan bulanan.
+                {{ __('app.update_empty_desc') }}
             </p>
             <div style="display:flex; justify-content:center; gap:10px;">
                 <a href="{{ route('admin.trees.create') }}" class="btn">
-                    + Daftarkan Pohon Baru
+                    {{ __('app.btn_register_tree') }}
                 </a>
                 <a href="{{ route('admin.trees') }}" class="btn alt">
-                    Lihat Daftar Pohon
+                    {{ __('app.btn_view_trees') }}
                 </a>
             </div>
         </div>
@@ -178,12 +186,12 @@
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
                 <div style="flex:1; min-width:280px;">
                     <label for="tree_selector" style="margin:0 0 6px; font-weight:700; color:var(--moss);">
-                        🌳 Pilih Pohon yang Ingin Diinput / Diedit:
+                        🌳 {{ __('app.select_tree_edit') }}
                     </label>
                     <select id="tree_selector" onchange="onTreeSelectChange(this)" style="font-weight:600; background:var(--sf);">
                         @foreach ($trees as $t)
                             <option value="{{ $t->id }}" @selected($t->id === $selectedTree->id)>
-                                {{ $t->tree_code }} • {{ $t->species->name }} — {{ $t->adopter_name }} (Progress: Bulan {{ $t->current_week }}/{{ $t->total_weeks }})
+                                {{ $t->tree_code }} • {{ $t->species->name }} — {{ $t->adopter_name }} ({{ __('app.month_n', ['n' => $t->current_week]) }}/{{ $t->total_weeks }})
                             </option>
                         @endforeach
                     </select>
@@ -191,7 +199,7 @@
 
                 <div style="display:flex; align-items:center; gap:10px;">
                     <a href="{{ route('tracker.show', ['codeAndToken' => $selectedTree->full_code_token]) }}" target="_blank" class="btn alt" style="font-size:13px; padding:8px 14px;">
-                        Lihat Dashboard Adopter ↗
+                        {{ __('app.btn_view_adopter_dash') }}
                     </a>
                 </div>
             </div>
@@ -200,10 +208,10 @@
             <div style="margin-top:14px; border-top:1px dashed var(--line); padding-top:12px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
                     <span style="font-size:13px; font-weight:700; color:var(--moss);">
-                        📅 Pilih Bulan yang Ingin Diisi / Diedit Ulang:
+                        📅 {{ __('app.select_month_timeline') }}
                     </span>
                     <span class="fine">
-                        Tanda hijau (🟢) = Data sudah pernah diisi. Klik untuk edit ulang.
+                        {{ __('app.timeline_legend') }}
                     </span>
                 </div>
 
@@ -215,16 +223,16 @@
                         @endphp
                         <a href="{{ route('admin.update', ['tree_id' => $selectedTree->id, 'month' => $m]) }}" 
                            class="month-pill-btn {{ $isCurrentActive ? 'active' : '' }} {{ $meas ? 'has-data' : '' }}"
-                           title="{{ $meas ? "Bulan {$m}: Sudah ada data ({$meas->measurement_cm} cm). Klik untuk edit." : "Bulan {$m}: Belum ada data. Klik untuk input." }}">
+                           title="{{ __('app.month_n', ['n' => $m]) }}">
                             @if ($meas)
                                 <span class="m-dot"></span>
                             @endif
-                            <span class="m-title">Bulan {{ $m }}</span>
+                            <span class="m-title">{{ __('app.month_n', ['n' => $m]) }}</span>
                             <span class="m-status">
                                 @if ($meas)
                                     {{ $meas->measurement_cm }} cm
                                 @else
-                                    Kosong
+                                    {{ __('app.empty_cell') }}
                                 @endif
                             </span>
                         </a>
@@ -236,18 +244,18 @@
         @if ($currentMeasurement)
             <div style="background:var(--soft); border-left:4px solid var(--leaf); border-radius:12px; padding:12px 18px; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
                 <div>
-                    <b style="color:var(--moss);">📝 Mode Edit: Memperbarui Data Bulan ke-{{ $targetMonth }}</b>
+                    <b style="color:var(--moss);">📝 {{ __('app.mode_edit_title', ['month' => $targetMonth]) }}</b>
                     <div style="font-size:13px; color:var(--mut); margin-top:2px;">
-                        Data bulan ini sebelumnya telah diisi pada {{ $currentMeasurement->logged_at ? $currentMeasurement->logged_at->translatedFormat('d F Y') : '-' }}. Anda dapat mengubah tinggi, catatan, maupun mengganti fotonya.
+                        {{ __('app.mode_edit_desc', ['date' => $currentMeasurement->logged_at ? $currentMeasurement->logged_at->translatedFormat('d F Y') : '-']) }}
                     </div>
                 </div>
-                <span class="tag" style="background:#FFFFFF; font-size:12px;">Data Tersimpan</span>
+                <span class="tag" style="background:#FFFFFF; font-size:12px;">{{ __('app.data_saved_badge') }}</span>
             </div>
         @else
             <div style="background:#FFFBEB; border-left:4px solid var(--warn); border-radius:12px; padding:12px 18px; margin-bottom:16px;">
-                <b style="color:var(--warn);">🌱 Mode Input Baru: Bulan ke-{{ $targetMonth }}</b>
+                <b style="color:var(--warn);">🌱 {{ __('app.mode_new_title', ['month' => $targetMonth]) }}</b>
                 <div style="font-size:13px; color:var(--mut); margin-top:2px;">
-                    Belum ada rekaman pengukuran untuk Bulan ke-{{ $targetMonth }} pada pohon {{ $selectedTree->tree_code }}.
+                    {{ __('app.mode_new_desc', ['month' => $targetMonth, 'code' => $selectedTree->tree_code]) }}
                 </div>
             </div>
         @endif
@@ -260,11 +268,11 @@
 
                 <div class="two">
                     <div>
-                        <label for="week_number">Bulan Ke-</label>
+                        <label for="week_number">{{ __('app.month_input_label') }}</label>
                         <input id="week_number" name="week_number" type="number" min="1" max="120" 
                             value="{{ old('week_number', $targetMonth) }}" required
                             onchange="onMonthInputChange(this)">
-                        <div class="hint">Ubah angka di atas jika ingin berpindah ke bulan lain.</div>
+                        <div class="hint">{{ __('app.month_input_hint') }}</div>
                     </div>
                     <div>
                         <label for="measurement_cm" id="measurement_label">
@@ -272,59 +280,59 @@
                         </label>
                         <input id="measurement_cm" name="measurement_cm" type="number" step="0.1" min="0" 
                             value="{{ old('measurement_cm', $currentMeasurement ? $currentMeasurement->measurement_cm : '') }}" 
-                            placeholder="Contoh: 155" required>
+                            placeholder="155" required>
                     </div>
                 </div>
 
                 <div class="two">
                     <div>
-                        <label for="leaf_count">Jumlah Daun</label>
+                        <label for="leaf_count">{{ __('app.leaf_count') }}</label>
                         <input id="leaf_count" name="leaf_count" type="number" min="0" 
                             value="{{ old('leaf_count', $currentMeasurement ? $currentMeasurement->leaf_count : '') }}" 
-                            placeholder="Contoh: 68">
+                            placeholder="68">
                     </div>
                     <div id="pruning_wrapper" style="{{ $selectedTree->species->has_pruning ? '' : 'display:none;' }}">
-                        <label for="pruned_weight_g">Berat Pangkasan (gram)</label>
+                        <label for="pruned_weight_g">{{ __('app.pruned_weight_label') }}</label>
                         <input id="pruned_weight_g" name="pruned_weight_g" type="number" step="0.1" min="0" 
                             value="{{ old('pruned_weight_g', $currentMeasurement ? $currentMeasurement->pruned_weight_g : 0) }}">
                     </div>
                 </div>
 
-                <label>Kondisi Kesehatan Tanaman</label>
+                <label>{{ __('app.health_label') }}</label>
                 @php
                     $healthVal = old('health', $currentMeasurement ? $currentMeasurement->health : 'good');
                 @endphp
                 <div class="seg">
                     <label>
                         <input type="radio" name="health" value="good" @checked($healthVal === 'good')>
-                        <span>Baik (Good)</span>
+                        <span>{{ __('app.health_good') }}</span>
                     </label>
                     <label>
                         <input type="radio" name="health" value="watch" @checked($healthVal === 'watch')>
-                        <span>Pantau (Watch)</span>
+                        <span>{{ __('app.health_watch') }}</span>
                     </label>
                     <label>
                         <input type="radio" name="health" value="poor" @checked($healthVal === 'poor')>
-                        <span>Kurang (Poor)</span>
+                        <span>{{ __('app.health_poor') }}</span>
                     </label>
                 </div>
 
-                <label for="note">Catatan Perkembangan Bulan ke-{{ $targetMonth }}</label>
+                <label for="note">{{ __('app.note_month_label', ['month' => $targetMonth]) }}</label>
                 <textarea id="note" name="note" rows="3" 
-                    placeholder="Ceritakan kondisi pertumbuhan tanaman bulan ini...">{{ old('note', $currentMeasurement ? $currentMeasurement->note : $defaultNote) }}</textarea>
-                <div class="hint">Catatan ini akan langsung ditampilkan ke adopter di linimasa bulanan dashboard mereka.</div>
+                    placeholder="{{ __('app.note_month_placeholder') }}">{{ old('note', $currentMeasurement ? $currentMeasurement->note : $defaultNote) }}</textarea>
+                <div class="hint">{{ __('app.note_month_hint') }}</div>
 
                 <div style="margin-top:14px; background:var(--soft); padding:16px; border-radius:14px; border:1px dashed var(--leaf);">
                     <label for="photo" style="margin-top:0; color:var(--moss); font-weight:700;">
-                        📷 {{ $currentMeasurement && $currentMeasurement->photo_path ? 'Ganti / Perbarui Foto Bulan ke-' . $targetMonth : 'Unggah Foto Tanaman Bulan ke-' . $targetMonth }}
+                        📷 {{ $currentMeasurement && $currentMeasurement->photo_path ? __('app.replace_photo_label', ['month' => $targetMonth]) : __('app.upload_photo_label', ['month' => $targetMonth]) }}
                     </label>
 
                     @if ($currentMeasurement && $currentMeasurement->photo_path)
                         <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px; background:var(--sf); padding:10px 14px; border-radius:10px; border:1px solid var(--line);">
-                            <img src="{{ asset('storage/' . $currentMeasurement->photo_path) }}" alt="Foto Tersimpan Bulan {{ $targetMonth }}" style="width:68px; height:68px; object-fit:cover; border-radius:8px; border:1px solid var(--line);">
+                            <img src="{{ asset('storage/' . $currentMeasurement->photo_path) }}" alt="Photo" style="width:68px; height:68px; object-fit:cover; border-radius:8px; border:1px solid var(--line);">
                             <div>
-                                <b style="font-size:13px; color:var(--moss);">Foto Saat Ini Sudah Tersimpan</b>
-                                <div class="fine">Jika Anda tidak memilih file baru di bawah, foto saat ini akan tetap dipertahankan.</div>
+                                <b style="font-size:13px; color:var(--moss);">{{ __('app.photo_saved_title') }}</b>
+                                <div class="fine">{{ __('app.photo_saved_hint') }}</div>
                             </div>
                         </div>
                     @endif
@@ -332,24 +340,24 @@
                     <input id="photo" name="photo" type="file" accept="image/*" capture="environment" onchange="previewUploadPhoto(this)" style="background:var(--sf);">
                     
                     <div id="new-photo-preview-box" style="display:none; align-items:center; gap:12px; margin-top:10px; background:var(--sf); padding:10px 14px; border-radius:10px; border:1px solid var(--leaf);">
-                        <img id="new-photo-preview" src="" alt="Pratinjau Foto Baru" style="width:68px; height:68px; object-fit:cover; border-radius:8px;">
+                        <img id="new-photo-preview" src="" alt="Preview" style="width:68px; height:68px; object-fit:cover; border-radius:8px;">
                         <div>
                             <b id="new-photo-name" style="font-size:13px; color:var(--moss);"></b>
-                            <div class="fine">Foto baru siap diunggah dan menggantikan foto sebelumnya.</div>
+                            <div class="fine">{{ __('app.photo_new_ready') }}</div>
                         </div>
                     </div>
                 </div>
 
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:24px; padding-top:16px; border-top:1px solid var(--line); flex-wrap:wrap;">
                     <div class="fine">
-                        Status saat ini: <b>{{ $currentMeasurement ? 'Tersimpan (Bisa Diupdate)' : 'Baru' }}</b>
+                        {{ __('app.status_current_label') }} <b>{{ $currentMeasurement ? __('app.status_saved_updatable') : __('app.status_new') }}</b>
                     </div>
                     <div style="display:flex; gap:10px;">
                         <button type="submit" name="action" value="draft" class="btn alt">
-                            Simpan Draft
+                            {{ __('app.btn_save_draft') }}
                         </button>
                         <button type="submit" name="action" value="publish" class="btn">
-                            {{ $currentMeasurement ? '✓ Perbarui & Publikasikan' : '✓ Publikasikan Data Bulan ' . $targetMonth }}
+                            {{ $currentMeasurement ? __('app.btn_update_publish') : __('app.btn_publish_month', ['month' => $targetMonth]) }}
                         </button>
                     </div>
                 </div>
@@ -357,55 +365,55 @@
 
             <!-- REAL-TIME PREVIEW CARD -->
             <div class="card prev" style="margin-top:0;">
-                <h2 style="font-size:18px;">Preview Estimasi Karbon</h2>
+                <h2 style="font-size:18px;">{{ __('app.preview_title') }}</h2>
                 
-                <p class="fine" style="margin:12px 0 0;">CO₂ Diserap Bulan Ini</p>
+                <p class="fine" style="margin:12px 0 0;">{{ __('app.preview_month_co2') }}</p>
                 <div class="n" id="preview_week_co2">—</div>
 
-                <p class="fine" style="margin:14px 0 0;">Total Akumulasi CO₂ Sampai Bulan Ini</p>
+                <p class="fine" style="margin:14px 0 0;">{{ __('app.preview_total_co2') }}</p>
                 <div class="n" id="preview_total_co2">—</div>
 
                 <div id="preview_anomaly"></div>
                 
                 <p class="calc" id="preview_calc">
-                    Masukkan angka pengukuran ukuran pohon untuk melihat kalkulasi biomassa & serapan CO₂.
+                    {{ __('app.preview_calc_default') }}
                 </p>
 
                 <!-- TABEL RINGKASAN DATA SELURUH BULAN POHON INI -->
                 <div style="margin-top:24px; border-top:1px solid var(--line); padding-top:16px;">
-                    <h3 style="font-size:15px; margin:0 0 10px; color:var(--moss);">📋 Riwayat Seluruh Bulan Pohon Ini</h3>
+                    <h3 style="font-size:15px; margin:0 0 10px; color:var(--moss);">📋 {{ __('app.history_all_months') }}</h3>
                     <div style="max-height:260px; overflow-y:auto; border:1px solid var(--line); border-radius:10px;">
                         <table style="font-size:13px; width:100%; border-collapse:collapse;">
                             <thead style="background:var(--bg); position:sticky; top:0;">
                                 <tr>
-                                    <th style="padding:8px 10px;">Bulan</th>
-                                    <th style="padding:8px 10px;">Ukuran</th>
-                                    <th style="padding:8px 10px;">Foto</th>
-                                    <th style="padding:8px 10px; text-align:right;">Aksi</th>
+                                    <th style="padding:8px 10px;">{{ __('app.col_month') }}</th>
+                                    <th style="padding:8px 10px;">{{ __('app.col_size') }}</th>
+                                    <th style="padding:8px 10px;">{{ __('app.col_photo') }}</th>
+                                    <th style="padding:8px 10px; text-align:right;">{{ __('app.col_actions') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @forelse ($selectedTree->measurements as $mItem)
                                     <tr style="{{ $mItem->week_number === $targetMonth ? 'background:var(--soft); font-weight:700;' : '' }}">
-                                        <td style="padding:8px 10px;">Bulan {{ $mItem->week_number }}</td>
+                                        <td style="padding:8px 10px;">{{ __('app.month_n', ['n' => $mItem->week_number]) }}</td>
                                         <td style="padding:8px 10px;">{{ $mItem->measurement_cm }} cm</td>
                                         <td style="padding:8px 10px;">
                                             @if ($mItem->photo_path)
-                                                <a href="{{ asset('storage/' . $mItem->photo_path) }}" target="_blank" style="text-decoration:none;" title="Lihat Foto">📷 Ada</a>
+                                                <a href="{{ asset('storage/' . $mItem->photo_path) }}" target="_blank" style="text-decoration:none;">{{ __('app.photo_exists') }}</a>
                                             @else
                                                 <span class="fine">-</span>
                                             @endif
                                         </td>
                                         <td style="padding:8px 10px; text-align:right;">
                                             <a href="{{ route('admin.update', ['tree_id' => $selectedTree->id, 'month' => $mItem->week_number]) }}" class="btn alt" style="padding:3px 8px; font-size:11.5px;">
-                                                Edit
+                                                {{ __('app.edit') }}
                                             </a>
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
                                         <td colspan="4" style="text-align:center; padding:16px;" class="fine">
-                                            Belum ada data bulanan.
+                                            {{ __('app.no_monthly_data') }}
                                         </td>
                                     </tr>
                                 @endforelse
@@ -472,7 +480,7 @@
                 if (previewWeekCO2) previewWeekCO2.textContent = '—';
                 if (previewTotalCO2) previewTotalCO2.textContent = '—';
                 if (previewAnomaly) previewAnomaly.innerHTML = '';
-                if (previewCalc) previewCalc.textContent = 'Masukkan angka pengukuran ukuran pohon untuk melihat kalkulasi biomassa & serapan CO₂.';
+                if (previewCalc) previewCalc.textContent = @json(__('app.preview_calc_default'));
                 return;
             }
 

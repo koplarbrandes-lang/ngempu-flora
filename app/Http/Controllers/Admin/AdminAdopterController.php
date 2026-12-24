@@ -9,6 +9,7 @@ use App\Services\CarbonCalculatorService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class AdminAdopterController extends Controller
@@ -66,6 +67,8 @@ class AdminAdopterController extends Controller
             'email' => 'required|email|max:255|unique:users,email',
             'phone' => 'nullable|string|max:50',
             'city' => 'nullable|string|max:100',
+            'bio' => 'nullable|string|max:500',
+            'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'password' => 'required|string|min:6',
         ]);
 
@@ -74,18 +77,25 @@ class AdminAdopterController extends Controller
             'email' => strtolower(trim($validated['email'])),
             'phone' => $validated['phone'] ? trim($validated['phone']) : null,
             'city' => $validated['city'] ? trim($validated['city']) : null,
+            'bio' => !empty($validated['bio']) ? trim($validated['bio']) : null,
             'password' => Hash::make($validated['password']),
             'role' => 'user',
         ]);
 
+        if ($request->hasFile('photo')) {
+            $disk = config('filesystems.media_disk', 'public');
+            $path = $request->file('photo')->store('adopter-avatars/' . $user->id, $disk);
+            $user->update(['photo_path' => $path]);
+        }
+
         $redirectTo = $request->input('redirect_to');
         if ($redirectTo === 'trees_create') {
             return redirect()->route('admin.trees.create', ['user_id' => $user->id])
-                ->with('success', "Adopter baru '{$user->name}' berhasil didaftarkan dan langsung dipilih untuk pohon baru!");
+                ->with('success', __('app.flash_adopter_created_tree', ['name' => $user->name]));
         }
 
         return redirect()->route('admin.adopters.index')
-            ->with('success', "Akun adopter baru '{$user->name}' ({$user->email}) berhasil didaftarkan!");
+            ->with('success', __('app.flash_adopter_created', ['name' => $user->name, 'email' => $user->email]));
     }
 
     /**
@@ -114,6 +124,8 @@ class AdminAdopterController extends Controller
             'email' => 'required|email|max:255|unique:users,email,' . $adopter->id,
             'phone' => 'nullable|string|max:50',
             'city' => 'nullable|string|max:100',
+            'bio' => 'nullable|string|max:500',
+            'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'password' => 'nullable|string|min:6',
         ]);
 
@@ -122,7 +134,16 @@ class AdminAdopterController extends Controller
             'email' => strtolower(trim($validated['email'])),
             'phone' => $validated['phone'] ? trim($validated['phone']) : null,
             'city' => $validated['city'] ? trim($validated['city']) : null,
+            'bio' => !empty($validated['bio']) ? trim($validated['bio']) : null,
         ];
+
+        if ($request->hasFile('photo')) {
+            $disk = config('filesystems.media_disk', 'public');
+            if ($adopter->photo_path) {
+                Storage::disk($disk)->delete($adopter->photo_path);
+            }
+            $data['photo_path'] = $request->file('photo')->store('adopter-avatars/' . $adopter->id, $disk);
+        }
 
         if (!empty($validated['password'])) {
             $data['password'] = Hash::make($validated['password']);
@@ -131,7 +152,7 @@ class AdminAdopterController extends Controller
         $adopter->update($data);
 
         return redirect()->route('admin.adopters.index')
-            ->with('success', "Data adopter '{$adopter->name}' berhasil diperbarui!");
+            ->with('success', __('app.flash_adopter_updated', ['name' => $adopter->name]));
     }
 
     /**
@@ -148,7 +169,7 @@ class AdminAdopterController extends Controller
         $adopter->delete();
 
         return redirect()->route('admin.adopters.index')
-            ->with('success', "Akun adopter '{$name}' berhasil dihapus. Pohon yang sebelumnya diadopsi tetap tersimpan di sistem.");
+            ->with('success', __('app.flash_adopter_deleted', ['name' => $name]));
     }
 
     /**
@@ -164,7 +185,7 @@ class AdminAdopterController extends Controller
 
         if (empty($ids) || !is_array($ids)) {
             return redirect()->route('admin.adopters.index')
-                ->with('error', 'Tidak ada adopter yang dipilih untuk dihapus.');
+                ->with('error', __('app.flash_no_adopters_selected'));
         }
 
         // Only delete users with role 'user' (never delete admin)
@@ -177,6 +198,6 @@ class AdminAdopterController extends Controller
         }
 
         return redirect()->route('admin.adopters.index')
-            ->with('success', "Berhasil menghapus {$count} akun adopter terpilih. Pohon terkait tetap tersimpan dengan aman.");
+            ->with('success', __('app.flash_bulk_adopters_deleted', ['count' => $count]));
     }
 }

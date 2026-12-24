@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Sertifikat Barcode Adopter')
+@section('title', __('app.admin_certs_title'))
 
 @push('styles')
 <style>
@@ -104,54 +104,52 @@
 <section>
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
         <div>
-            <h1>📜 Sertifikat Barcode Adopter</h1>
-            <p class="fine" style="margin:2px 0 0;">Kelola, pratinjau, dan cetak sertifikat resmi setiap adopter pohon beserta barcode verifikasi autentisitas.</p>
+            <h1>📜 {{ __('app.admin_certs_title') }}</h1>
+            <p class="fine" style="margin:2px 0 0;">{{ __('app.admin_certs_sub') }}</p>
         </div>
-        <a href="{{ route('admin.trees') }}" class="btn alt">← Kembali ke Daftar Pohon</a>
+        <a href="{{ route('admin.trees') }}" class="btn alt">{{ __('app.btn_back_trees') }}</a>
     </div>
 
     {{-- Search --}}
     <div class="search-row">
         <form action="{{ route('admin.certificates') }}" method="GET" style="display:flex; gap:8px; flex:1; flex-wrap:wrap;">
-            <input type="text" name="q" placeholder="Cari kode pohon, nama adopter..." value="{{ $search ?? '' }}" autocomplete="off">
-            <button type="submit" class="btn">🔍 Cari</button>
+            <input type="text" name="q" placeholder="{{ __('app.search_certs_placeholder') }}" value="{{ $search ?? '' }}" autocomplete="off">
+            <button type="submit" class="btn">🔍 {{ __('app.search') }}</button>
             @if($search)
-                <a href="{{ route('admin.certificates') }}" class="btn alt">✕ Reset</a>
+                <a href="{{ route('admin.certificates') }}" class="btn alt">✕ {{ __('app.reset') }}</a>
             @endif
         </form>
-        <div class="fine">Total: {{ $trees->count() }} sertifikat</div>
+        <div class="fine">{{ __('app.total_certs_count', ['count' => $certificates->count()]) }}</div>
     </div>
 
-    @if ($trees->isEmpty())
+    @if ($certificates->isEmpty())
         <div class="card" style="text-align:center; padding:32px;">
             <div style="font-size:40px; margin-bottom:10px;">🌱</div>
-            <p>Belum ada pohon yang terdaftar{{ $search ? ' dengan kata kunci tersebut' : '' }}.</p>
-            <a href="{{ route('admin.trees.create') }}" class="btn" style="margin-top:14px;">+ Tambah Pohon Baru</a>
+            <p>{{ __('app.certs_empty') }}{{ $search ? __('app.certs_empty_search') : '' }}.</p>
+            <a href="{{ route('admin.trees.create') }}" class="btn" style="margin-top:14px;">{{ __('app.btn_add_tree') }}</a>
         </div>
     @else
         <div class="cert-grid">
-            @foreach ($trees as $tree)
+            @foreach ($certificates as $cert)
                 <div class="cert-card">
                     <div class="cert-card-header">
-                        <span class="cert-tree-code">{{ $tree->tree_code }}</span>
-                        <span class="cert-week-badge">Bulan {{ $tree->current_week }}/{{ $tree->total_weeks }}</span>
+                        <span class="cert-tree-code">{{ $cert->codesLabel }}</span>
+                        <span class="cert-week-badge">{{ $cert->treeCount }} {{ app()->getLocale() === 'en' ? ($cert->treeCount === 1 ? 'Tree' : 'Trees') : 'Pohon' }}</span>
                     </div>
-                    <div class="cert-adopter">{{ $tree->adopter_name }}</div>
-                    <div class="cert-species">🌿 {{ $tree->species->name }} <i>• {{ $tree->species->display_name }}</i></div>
-                    <div class="cert-co2">🍃 CO₂ diserap: {{ $tree->carbon_absorbed_formatted }}</div>
+                    <div class="cert-adopter">{{ $cert->adopterName }}</div>
+                    <div class="cert-species">🌿 {{ $cert->speciesNamesUpper }} <i>• {{ $cert->speciesScientificText }}</i></div>
+                    <div class="cert-co2">📅 {{ __('app.cert_box_planted') }}: {{ $cert->plantedDateShort }}</div>
 
-                    {{-- Barcode SVG --}}
-                    <div class="barcode-wrap">
-                        {!! $tree->barcode_svg !!}
-                        <div class="cert-num-code">{{ $tree->certificate_number }}</div>
+                    <div class="cert-num-code" style="text-align:left; margin:8px 0 12px; padding:6px 10px; background:var(--soft); border-radius:8px; color:var(--moss); font-weight:600;">
+                        {{ $cert->certificateNumber }}
                     </div>
 
                     {{-- Actions --}}
                     <div class="cert-actions">
-                        <a href="{{ route('user.certificate', $tree) }}" target="_blank" class="btn" style="flex:1; justify-content:center;">
-                            🖨️ Cetak Sertifikat
+                        <a href="{{ route('user.certificate', $cert->tree) }}" target="_blank" class="btn" style="flex:1; justify-content:center;">
+                            {{ __('app.btn_print_cert') }}
                         </a>
-                        <a href="{{ route('certificate.verify', ['codeAndToken' => $tree->full_code_token]) }}" target="_blank" class="btn alt" style="padding:9px 12px;" title="Halaman Verifikasi Publik">
+                        <a href="{{ route('certificate.verify', ['codeAndToken' => $cert->tree->full_code_token]) }}" target="_blank" class="btn alt" style="padding:9px 12px;" title="{{ __('app.cert_verify_link_btn') }}">
                             🔗
                         </a>
                     </div>

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Dashboard Penanam — {{ $user->name }} • Ngempu Flora</title>
+    <title>{{ __('app.adopter_dash_title', ['name' => $user->name]) }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
@@ -47,7 +47,7 @@
             }
         }
         * { box-sizing: border-box; }
-        html, body { margin: 0; }
+        html, body { margin: 0; overflow-x: hidden; }
         body {
             background: var(--bg);
             color: var(--ink);
@@ -74,12 +74,24 @@
             color: var(--moss);
             text-decoration: none;
             letter-spacing: -.02em;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
         }
         .user-nav {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
+        }
+        @media (max-width: 560px) {
+            .wrap { padding: 14px 12px 42px; }
+            .brand { font-size: 17px; }
+            .user-nav { width: 100%; justify-content: space-between; }
+            .tree-select { width: 100%; }
+            .hero { padding: 20px 16px 0; border-radius: 20px; }
+            .hero .meta { gap: 10px 16px; }
+            .card { padding: 15px; border-radius: 16px; }
         }
         .pill {
             font-size: 13px;
@@ -171,7 +183,7 @@
             background: var(--moss);
             color: #F1F8F3;
             border-radius: 24px;
-            padding: 24px 20px 0;
+            padding: 24px 22px 6px;
             overflow: hidden;
             position: relative;
         }
@@ -206,43 +218,6 @@
             font-weight: 600;
             display: block;
             font-size: 14px;
-        }
-        .hero-media-wrap {
-            position: relative;
-            width: 100%;
-            max-width: 480px;
-            margin: 12px auto 0;
-            min-height: 260px;
-            display: flex;
-            align-items: flex-end;
-            justify-content: center;
-        }
-        .hero-real-photo {
-            width: 100%;
-            max-height: 320px;
-            object-fit: cover;
-            border-radius: 16px;
-            border: 2px solid rgba(255, 255, 255, 0.2);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-            display: block;
-            margin-bottom: 12px;
-        }
-        .hero-photo-tag {
-            position: absolute;
-            bottom: 22px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(15, 46, 34, 0.88);
-            color: #fff;
-            padding: 4px 14px;
-            border-radius: 99px;
-            font-size: 12px;
-            font-weight: 600;
-            letter-spacing: .02em;
-            backdrop-filter: blur(4px);
-            white-space: nowrap;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-            border: 1px solid rgba(255,255,255,0.2);
         }
         .scene .t {
             transform-box: fill-box;
@@ -280,11 +255,14 @@
         }
         .weeks {
             display: grid;
-            grid-template-columns: repeat(6, 1fr);
+            grid-template-columns: repeat(4, 1fr);
             gap: 8px;
             margin-top: 14px;
         }
-        @media (min-width: 520px) {
+        @media (min-width: 440px) {
+            .weeks { grid-template-columns: repeat(6, 1fr); }
+        }
+        @media (min-width: 560px) {
             .weeks { grid-template-columns: repeat(8, 1fr); }
         }
         .wk {
@@ -352,9 +330,14 @@
         
         .stats {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 10px;
             margin: 14px 0;
+        }
+        @media (max-width: 480px) {
+            .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .stats .stat:last-child { grid-column: span 2; }
+            .stat .num { font-size: 21px; }
         }
         .stat {
             background: var(--soft);
@@ -447,23 +430,39 @@
 <body>
 <div class="wrap">
     <header>
-        <a href="{{ url('/') }}" class="brand" title="Menuju Landing Page Utama Ngempu Flora">
+        <a href="{{ url('/') }}" class="brand" title="{{ __('app.brand_landing_title') }}">
             <img src="{{ asset('images/logo-ngempu-flora.jpg') }}" alt="Logo Ngempu Flora" style="width:34px; height:34px; border-radius:50%; object-fit:cover; box-shadow:0 2px 6px rgba(0,0,0,0.15);">
-            <span>Ngempu Flora — Dashboard Penanam</span>
+            <span>{{ __('app.adopter_dash_brand') }}</span>
         </a>
         <div class="user-nav">
-            <span class="pill">👤 {{ $user->name }}</span>
+            @include('components.lang-switcher')
+            <a href="{{ route('user.profile') }}" class="pill" style="text-decoration:none; display:inline-flex; align-items:center; gap:7px;" title="{{ __('app.profile_edit_btn') }}">
+                @if ($user->photo_url)
+                    <img src="{{ $user->photo_url }}" alt="{{ $user->name }}" style="width:20px; height:20px; border-radius:50%; object-fit:cover;">
+                @else
+                    <span>👤</span>
+                @endif
+                <span>{{ $user->name }}</span>
+            </a>
             <a href="{{ route('user.certificate', $selectedTree) }}" class="btn" style="font-size:12.5px; padding:6px 14px; background:var(--moss);">
-                📜 Sertifikat
+                📜 {{ __('app.certificate') }}
             </a>
             <form action="{{ route('logout') }}" method="POST" style="margin:0;">
                 @csrf
                 <button type="submit" class="btn alt" style="font-size:12.5px; padding:6px 12px;">
-                    Keluar
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    <span>{{ __('app.logout') }}</span>
                 </button>
             </form>
         </div>
     </header>
+
+    {{-- BANNER PROFIL ADOPTER (DI ATAS ALERT SELAMAT DATANG) --}}
+    @include('components.adopter-profile-banner', ['user' => $user])
 
     @if (session('success'))
         <div class="alert-success">✓ {{ session('success') }}</div>
@@ -472,14 +471,18 @@
     {{-- BANNER SERTIFIKAT --}}
     <div style="background:var(--moss); border-radius:16px; padding:16px 20px; margin-bottom:18px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; color:#f1f8f3;">
         <div>
-            <div style="font-weight:700; font-size:15px;">📜 Sertifikat Adopsi & Barcode Verifikasi</div>
+            <div style="font-weight:700; font-size:15px;">📜 {{ __('app.cert_banner_title') }}</div>
             <div style="font-size:13px; opacity:.85; margin-top:2px;">
-                Cetak sertifikat resmi untuk pohon <b>{{ $selectedTree->tree_code }}</b> dengan barcode autentikasi.
+                @if ($totalTrees > 1)
+                    {!! __('app.cert_banner_sub_multi', ['count' => $totalTrees, 'codes' => e($certCodesLabel)]) !!}
+                @else
+                    {!! __('app.cert_banner_sub', ['code' => e($selectedTree->tree_code)]) !!}
+                @endif
             </div>
         </div>
         <a href="{{ route('user.certificate', $selectedTree) }}" 
            style="background:#fff; color:var(--moss); font:600 13.5px 'DM Sans',sans-serif; padding:9px 20px; border-radius:10px; text-decoration:none; display:inline-flex; align-items:center; gap:6px; white-space:nowrap;">
-            🖨️ Buka & Cetak Sertifikat
+            🖨️ {{ __('app.cert_open_print') }}
         </a>
     </div>
 
@@ -487,15 +490,15 @@
     <div class="summary-grid">
         <div class="summary-card">
             <div class="summary-num">{{ $totalTrees }}</div>
-            <div class="summary-sub">Pohon Anda Adopsi</div>
+            <div class="summary-sub">{{ __('app.summary_trees') }}</div>
         </div>
         <div class="summary-card">
             <div class="summary-num">{{ $totalCO2Formatted }}</div>
-            <div class="summary-sub">Total CO₂ Berhasil Diserap</div>
+            <div class="summary-sub">{{ __('app.summary_co2') }}</div>
         </div>
         <div class="summary-card">
             <div class="summary-num">{{ number_format($totalLeaves) }}</div>
-            <div class="summary-sub">Total Daun Tumbuh Rimbun</div>
+            <div class="summary-sub">{{ __('app.summary_leaves') }}</div>
         </div>
     </div>
 
@@ -503,16 +506,16 @@
     <div class="tree-picker-row">
         <div>
             <h2 style="font-family:'Bricolage Grotesque',sans-serif; font-size:20px; margin:0;">
-                Pemantauan Pohon Terpilih
+                {{ __('app.selected_tree_monitoring') }}
             </h2>
-            <small style="color:var(--muted);">Data perkembangan berikut diperbarui langsung oleh admin kebun setiap bulan.</small>
+            <small style="color:var(--muted);">{{ __('app.selected_tree_sub') }}</small>
         </div>
 
         @if ($trees->count() > 1)
             <select class="tree-select" onchange="window.location.href='?tree_id=' + this.value;">
                 @foreach ($trees as $t)
                     <option value="{{ $t->id }}" @selected($t->id === $selectedTree->id)>
-                        {{ $t->tree_code }} • {{ $t->species->name }} (Bulan {{ $t->current_week }})
+                        {{ $t->tree_code }} • {{ $t->species->name }} ({{ __('app.month_n', ['n' => $t->current_week]) }})
                     </option>
                 @endforeach
             </select>
@@ -522,26 +525,16 @@
     <!-- HERO SECTION DENGAN SVG TUMBUH DINAMIS -->
     <section class="hero" aria-labelledby="tname">
         <h1 id="tname">{{ $selectedTree->species->name }} {{ $selectedTree->tree_code }}</h1>
-        <p id="tsub"><i>{{ $selectedTree->species->display_name }}</i> • Diadopsi oleh <b>{{ $selectedTree->adopter_name }}</b></p>
+        <p id="tsub"><i>{{ $selectedTree->species->display_name }}</i> • {{ __('app.adopted_by') }} <b>{{ $selectedTree->adopter_name }}</b></p>
         
         <div class="meta">
-            <div>Ditanam: <b>{{ $selectedTree->planted_date->translatedFormat('d F Y') }}</b></div>
-            <div>Plot: <b>{{ $selectedTree->plot ?? 'Semaya' }}</b></div>
-            <div>Program: <b>{{ $totalWeeks }} Bulan</b></div>
-            <div>Status: <b>{{ $selectedTree->isUpdatedThisMonth() ? '✓ Baru Diupdate' : 'Bulan ke-' . $selectedTree->current_week }}</b></div>
+            <div>{{ __('app.planted') }}: <b>{{ $selectedTree->planted_date->translatedFormat('d F Y') }}</b></div>
+            <div>{{ __('app.plot') }}: <b>{{ $selectedTree->plot ?? 'Semaya' }}</b></div>
+            <div>{{ __('app.program') }}: <b>{{ __('app.months_duration', ['n' => $totalWeeks]) }}</b></div>
+            <div>{{ __('app.status') }}: <b>{{ $selectedTree->isUpdatedThisMonth() ? __('app.just_updated') : __('app.month_num', ['n' => $selectedTree->current_week]) }}</b></div>
         </div>
 
-        <div class="hero-media-wrap">
-            <svg id="hero-scene" class="scene" viewBox="0 0 360 300" role="img" aria-label="Ilustrasi pertumbuhan pohon" style="{{ $activeData['photo_url'] ? 'display:none;' : '' }}">
-                <ellipse cx="180" cy="278" rx="150" ry="14" fill="#0F2E22" opacity=".45"/>
-                <path d="M0 270 Q90 252 180 266 T360 262 V300 H0Z" fill="#2E6A4F"/>
-                <g id="tree-svg"></g>
-            </svg>
-            <div id="hero-photo-wrap" style="{{ $activeData['photo_url'] ? '' : 'display:none;' }}; width:100%; position:relative;">
-                <img id="hero-tree-photo" class="hero-real-photo" src="{{ $activeData['photo_url'] ?? '' }}" alt="Foto perkembangan asli pohon">
-                <span class="hero-photo-tag" id="hero-photo-tag">📷 Foto Lapangan Bulan ke-{{ $activeWeek }}</span>
-            </div>
-        </div>
+            @include('components.hero-photo-viewer')
     </section>
 
     <!-- KARTU PROGRESS BULANAN -->
@@ -549,21 +542,21 @@
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <div>
                 <h2 id="ph" style="font-family:'Bricolage Grotesque',sans-serif; font-size:20px; margin:0;">
-                    Perkembangan Bulanan Pohon
+                    {{ __('app.monthly_progress') }}
                 </h2>
                 <p class="sub" id="psub" style="margin:2px 0 0; color:var(--muted); font-size:13.5px;">
-                    Klik salah satu tombol bulan di bawah untuk melihat foto & catatan admin pada bulan tersebut.
+                    {{ __('app.monthly_progress_sub') }}
                 </p>
             </div>
-            <span class="pill" style="font-size:12px;">Bulan ke-{{ $activeWeek }} dari {{ $totalWeeks }}</span>
+            <span class="pill" id="progress-pill" style="font-size:12px;">{{ __('app.month_of', ['current' => $activeWeek, 'total' => $totalWeeks]) }}</span>
         </div>
 
         <div class="bar">
             <i id="progress-bar" style="width: {{ round(($activeWeek / $totalWeeks) * 100) }}%;"></i>
         </div>
         <div class="barlab">
-            <span>Bulan 1</span>
-            <span>Target Akhir: Bulan {{ $totalWeeks }}</span>
+            <span id="progress-start-label">{{ __('app.month_n', ['n' => $activeWeek]) }}</span>
+            <span>{{ __('app.target_end_month', ['n' => $totalWeeks]) }}</span>
         </div>
 
         <!-- TOMBOL BULAN -->
@@ -572,7 +565,7 @@
                 <button type="button" 
                     class="wk" 
                     data-week="{{ $w }}"
-                    @if(!$data['is_unlocked']) disabled title="Belum tercapai" @endif
+                    @if(!$data['is_unlocked']) disabled title="{{ __('app.not_reached_yet') }}" @endif
                     @if($w === $activeWeek) aria-pressed="true" @endif
                     style="--g: {{ min(100, round(($w / $totalWeeks) * 100)) }}%;">
                     <span>{{ $w }}</span>
@@ -583,9 +576,9 @@
         <!-- DETAIL BULAN TERPILIH (HASIL INPUT ADMIN) -->
         <div class="detail">
             <div class="detail-header">
-                <h3 id="detail-title">Bulan ke-{{ $activeWeek }}</h3>
+                <h3 id="detail-title">{{ __('app.month_num', ['n' => $activeWeek]) }}</h3>
                 <span id="detail-badge" class="badge {{ $activeData['has_real'] ? 'badge-real' : 'badge-est' }}">
-                    {{ $activeData['has_real'] ? '✓ Data Lapangan Admin (' . ($activeData['logged_at'] ?? 'Aktif') . ')' : 'Perkiraan Standar' }}
+                    {{ $activeData['has_real'] ? __('app.admin_field_data', ['date' => $activeData['logged_at'] ?? __('app.active_status')]) : __('app.standard_estimate') }}
                 </span>
             </div>
             
@@ -596,25 +589,25 @@
                 </div>
                 <div class="stat">
                     <div class="num" id="stat-leaves">{{ $activeData['leaf_count'] ?? '—' }}</div>
-                    <small>Jumlah Daun</small>
+                    <small>{{ __('app.leaf_count') }}</small>
                 </div>
                 <div class="stat">
                     <div class="num" id="stat-co2">{{ $activeData['total_co2_formatted'] }}</div>
-                    <small>CO₂ Terserap</small>
+                    <small>{{ __('app.co2_absorbed') }}</small>
                 </div>
             </div>
 
             <!-- CATATAN DARI ADMIN -->
             <div class="admin-note-box">
-                <b>📝 Catatan Kondisi Pohon (dari Admin):</b>
+                <b>📝 {{ __('app.admin_note_heading') }}</b>
                 <span id="week-note">{{ $activeData['note'] }}</span>
             </div>
 
             <!-- PERHITUNGAN KARBON ALLOMETRIK -->
             <div class="calc">
-                <b>🌿 Metode Ilmiah Serapan Karbon (IPCC):</b>
+                <b>🌿 {{ __('app.ipcc_method_heading') }}</b>
                 <span id="calc-text">
-                    {{ $species->label }} {{ $activeData['measurement_cm'] }} cm menghasilkan estimasi biomassa kering {{ $activeData['dry_biomass_kg'] }} kg (termasuk akar). Sesuai standar allometrik IPCC, biomassa tanaman mengandung 47% karbon organik yang dikonversikan dengan rasio molekul CO₂ (44/12 ≈ 3.67) menghasilkan serapan {{ $activeData['total_co2_formatted'] }}.
+                    {{ __('app.calc_explanation_tpl', ['label' => $species->label, 'cm' => $activeData['measurement_cm'], 'biomass' => $activeData['dry_biomass_kg'], 'co2' => $activeData['total_co2_formatted']]) }}
                 </span>
             </div>
         </div>
@@ -623,42 +616,34 @@
     <!-- GRAFIK PERTUMBUHAN SVG -->
     <section class="card">
         <h2 style="font-family:'Bricolage Grotesque',sans-serif; font-size:20px; margin:0;">
-            Grafik Pertumbuhan
+            {{ __('app.growth_chart') }}
         </h2>
         <p class="sub" style="margin:2px 0 8px; color:var(--muted); font-size:13.5px;">
-            Kurva ukuran tanaman sepanjang waktu berdasarkan catatan lapangan admin.
+            {{ __('app.growth_chart_sub') }}
         </p>
         <svg id="chart-svg" class="chart" viewBox="0 0 640 180"></svg>
     </section>
 
-    <!-- BAGIKAN & QR CODE -->
-    <section class="card qr">
-        <div id="qrbox"></div>
-        <div>
-            <h2 style="font-family:'Bricolage Grotesque',sans-serif; font-size:18px; margin:0;">
-                Akses Langsung via QR Code
-            </h2>
-            <p class="sub" style="margin:4px 0 8px; color:var(--muted); font-size:13.5px;">
-                Pindai kode ini untuk memantau pohon {{ $selectedTree->tree_code }} di smartphone Anda tanpa harus login.
-            </p>
-            <p style="font-size:12.5px; color:var(--muted); word-break:break-all; margin:4px 0 10px;" id="url-text">
-                {{ route('tracker.show', ['codeAndToken' => $selectedTree->full_code_token]) }}
-            </p>
-            <button class="btn" onclick="copyUrl()">Salin Tautan Pemantauan</button>
-        </div>
-    </section>
-
     <footer>
-        <p>ADOPT TREE — YAYASAN KEDAI MASYARAKAT</p>
+        <p>NGEMPU FLORA — YAYASAN KEDAI MASYARAKAT</p>
     </footer>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
     const TOTAL_WEEKS = {{ $totalWeeks }};
     const treeSpeciesKey = "{{ $species->key }}";
     const weeklyData = @json($weeklyData);
     let currentActiveWeek = {{ $activeWeek }};
+    const T_MONTH_NUM = @json(__('app.month_num', ['n' => ':n']));
+    const T_MONTH_N = @json(__('app.month_n', ['n' => ':n']));
+    const T_MONTH_OF = @json(__('app.month_of', ['current' => ':current', 'total' => $totalWeeks]));
+    const T_FIELD_DATA = @json(__('app.admin_field_data', ['date' => ':date']));
+    const T_ACTIVE = @json(__('app.active_status'));
+    const T_STD_EST = @json(__('app.standard_estimate'));
+    const T_FIELD_PHOTO = @json(__('app.field_photo_title', ['n' => ':n']));
+    const T_SPECIES_LABEL = @json($species->label);
+    const T_HEALTH_SHORT = @json(__('app.health_short'));
+    const T_CALC_JS = @json(__('app.calc_explanation_js'));
 
     function drawTreeShape(w) {
         const p = w / TOTAL_WEEKS;
@@ -723,15 +708,23 @@
             btn.setAttribute('aria-pressed', parseInt(btn.dataset.week) === w ? 'true' : 'false');
         });
 
+        // Update Progress Pill, Label & Bar
+        const progressPill = document.getElementById('progress-pill');
+        if (progressPill) progressPill.textContent = T_MONTH_OF.replace(':current', w);
+        const startLabel = document.getElementById('progress-start-label');
+        if (startLabel) startLabel.textContent = T_MONTH_N.replace(':n', w);
+        const progressBar = document.getElementById('progress-bar');
+        if (progressBar) progressBar.style.width = Math.min(100, Math.round((w / TOTAL_WEEKS) * 100)) + '%';
+
         // Update Detail Texts
-        document.getElementById('detail-title').textContent = `Bulan ke-${w}`;
+        document.getElementById('detail-title').textContent = T_MONTH_NUM.replace(':n', w);
         const badge = document.getElementById('detail-badge');
         if (data.has_real) {
             badge.className = 'badge badge-real';
-            badge.textContent = `✓ Data Lapangan Admin (${data.logged_at || 'Aktif'})`;
+            badge.textContent = T_FIELD_DATA.replace(':date', data.logged_at || T_ACTIVE);
         } else {
             badge.className = 'badge badge-est';
-            badge.textContent = 'Perkiraan Standar';
+            badge.textContent = T_STD_EST;
         }
 
         document.getElementById('stat-height').textContent = data.measurement_cm;
@@ -740,24 +733,32 @@
         document.getElementById('week-note').textContent = data.note;
 
         // Photo handling in Hero banner
-        const heroScene = document.getElementById('hero-scene');
+        const heroSceneWrap = document.getElementById('hero-scene-wrap');
         const heroPhotoWrap = document.getElementById('hero-photo-wrap');
         const heroTreePhoto = document.getElementById('hero-tree-photo');
         const heroPhotoTag = document.getElementById('hero-photo-tag');
+        const heroPhotoDate = document.getElementById('hero-photo-date');
+        const heroPhotoStats = document.getElementById('hero-photo-stats');
 
         if (data.photo_url) {
             heroTreePhoto.src = data.photo_url;
-            heroPhotoTag.textContent = `📷 Foto Lapangan Bulan ke-${w}`;
+            heroPhotoTag.textContent = T_FIELD_PHOTO.replace(':n', w);
+            if (heroPhotoDate) heroPhotoDate.textContent = data.logged_at_month || '';
+            if (heroPhotoStats) {
+                heroPhotoStats.textContent = `${T_SPECIES_LABEL}: ${data.measurement_short || data.measurement_cm + ' cm'} • ${T_HEALTH_SHORT}: ${data.health_label || ''}`;
+            }
             heroPhotoWrap.style.display = 'block';
-            heroScene.style.display = 'none';
+            if (heroSceneWrap) heroSceneWrap.style.display = 'none';
         } else {
             heroPhotoWrap.style.display = 'none';
-            heroScene.style.display = 'block';
+            if (heroSceneWrap) heroSceneWrap.style.display = 'block';
         }
 
         // Calculation text
-        document.getElementById('calc-text').textContent = 
-            `Ukuran ${data.measurement_cm} cm menghasilkan estimasi biomassa kering ${data.dry_biomass_kg} kg (termasuk akar). Sesuai standar allometrik IPCC, biomassa mengandung 47% karbon organik yang dikonversikan dengan rasio molekul CO₂ (44/12 ≈ 3.67) menghasilkan serapan ${data.total_co2_formatted}.`;
+        document.getElementById('calc-text').textContent = T_CALC_JS
+            .replace(':cm', data.measurement_cm)
+            .replace(':biomass', data.dry_biomass_kg)
+            .replace(':co2', data.total_co2_formatted);
 
         // Render Tree Illustration
         renderTree(w);
@@ -790,8 +791,8 @@
 
         s += `<polyline fill="none" stroke="var(--leaf)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${pts.map(p => X(p[0]) + ',' + Y(p[1])).join(' ')}"/>`;
         s += `<circle cx="${X(currentActiveWeek)}" cy="${Y(weeklyData[currentActiveWeek].measurement_cm)}" r="6" fill="var(--moss)" stroke="var(--surface)" stroke-width="3"/>`;
-        s += `<text x="${px}" y="${H - 2}" font-size="11" fill="var(--muted)">Bulan 1</text>
-              <text x="${W - 15}" y="${H - 2}" text-anchor="end" font-size="11" fill="var(--muted)">Bulan ${TOTAL_WEEKS}</text>`;
+        s += `<text x="${px}" y="${H - 2}" font-size="11" fill="var(--muted)">${T_MONTH_N.replace(':n', 1)}</text>
+              <text x="${W - 15}" y="${H - 2}" text-anchor="end" font-size="11" fill="var(--muted)">${T_MONTH_N.replace(':n', TOTAL_WEEKS)}</text>`;
 
         document.getElementById('chart-svg').innerHTML = s;
     }
@@ -803,26 +804,10 @@
         });
     });
 
-    // Init QR Code
-    const qrUrl = document.getElementById('url-text').textContent.trim();
-    new QRCode(document.getElementById('qrbox'), {
-        text: qrUrl,
-        width: 114,
-        height: 114,
-        colorDark: '#14231B',
-        colorLight: '#FFFFFF',
-        correctLevel: QRCode.CorrectLevel.M
-    });
-
-    function copyUrl() {
-        navigator.clipboard.writeText(qrUrl).then(() => {
-            alert('Tautan pohon berhasil disalin ke clipboard!');
-        });
-    }
-
     // Initial render
     renderTree(currentActiveWeek);
     drawChart();
 </script>
+@include('components.photo-lightbox')
 </body>
 </html>

@@ -37,15 +37,15 @@ class AuthController extends Controller
 
             if ($user->isAdmin()) {
                 return redirect()->intended(route('admin.dashboard'))
-                    ->with('success', "Selamat datang kembali, {$user->name}!");
+                    ->with('success', __('app.auth_welcome_admin', ['name' => $user->name]));
             }
 
             return redirect()->intended(route('user.dashboard'))
-                ->with('success', "Selamat datang, {$user->name}!");
+                ->with('success', __('app.auth_welcome_user', ['name' => $user->name]));
         }
 
         return back()->withErrors([
-            'email' => 'Email atau password yang Anda masukkan tidak sesuai.',
+            'email' => __('app.auth_failed'),
         ])->onlyInput('email');
     }
 
@@ -60,6 +60,6 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('login')
-            ->with('success', 'Anda telah berhasil keluar dari akun.');
+            ->with('success', __('app.auth_logged_out'));
     }
 }

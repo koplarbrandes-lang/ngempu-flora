@@ -31,7 +31,7 @@ class TreeAdoptionTest extends TestCase
         $response = $this->get('/login');
         $response->assertStatus(200);
         $response->assertSee('Masuk untuk mengakses dashboard Anda');
-        $response->assertSee('admin@adopsi.test');
+        $response->assertSee('Masuk ke Akun');
     }
 
     public function test_admin_can_login_and_redirects_to_admin_dashboard(): void
@@ -451,5 +451,408 @@ class TreeAdoptionTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('TR-0142');
         $response->assertSee('Input & Edit Perkembangan Bulanan');
+    }
+
+    public function test_user_can_switch_language_between_indonesian_and_english(): void
+    {
+        // Default is Indonesian
+        $landingId = $this->get('/');
+        $landingId->assertStatus(200);
+        $landingId->assertSee('Krisis Iklim');
+        $landingId->assertSee('Mengapa Memilih Pohon Kelor (Moringa) & Kacang Inka?');
+
+        // Switch to English
+        $switchEn = $this->from('/')->get('/lang/en');
+        $switchEn->assertRedirect('/');
+        $switchEn->assertCookie('ngempu_locale', 'en');
+
+        $landingEn = $this->withSession(['locale' => 'en'])->get('/');
+        $landingEn->assertStatus(200);
+        $landingEn->assertSee('Climate Crisis');
+        $landingEn->assertSee('Why Moringa & Inca Nut?');
+
+        // Login & Admin pages also respect English locale
+        $loginEn = $this->withSession(['locale' => 'en'])->get('/login');
+        $loginEn->assertStatus(200);
+        $loginEn->assertSee('Sign in to access your dashboard');
+
+        $admin = User::where('email', 'admin@adopsi.test')->first();
+        $adminEn = $this->actingAs($admin)->withSession(['locale' => 'en'])->get('/admin');
+        $adminEn->assertStatus(200);
+        $adminEn->assertSee('This Month’s Progress');
+        $adminEn->assertSee('Active Trees');
+
+        // Adopter dashboard respects English locale
+        $adopter = User::where('email', 'ayuwati@example.com')->first();
+        $dashEn = $this->actingAs($adopter)->withSession(['locale' => 'en'])->get('/user/dashboard');
+        $dashEn->assertStatus(200);
+        $dashEn->assertSee('Monthly Tree Growth');
+        $dashEn->assertSee('Adopted Trees');
+
+        // Switch back to Indonesian
+        $switchId = $this->from('/')->get('/lang/id');
+        $switchId->assertRedirect('/');
+        $switchId->assertCookie('ngempu_locale', 'id');
+    }
+
+    public function test_admin_can_manage_species_and_use_new_species_when_registering_tree(): void
+    {
+        $admin = User::where('email', 'admin@adopsi.test')->first();
+
+        // Navbar contains Jenis Pohon and species index loads
+        $indexRes = $this->actingAs($admin)->get('/admin/species');
+        $indexRes->assertStatus(200);
+        $indexRes->assertSee('Jenis Pohon');
+        $indexRes->assertSee('Moringa oleifera');
+
+        // Create a new species without manually supplying key
+        $storeRes = $this->actingAs($admin)->post('/admin/species', [
+            'name' => 'Trembesi',
+            'display_name' => 'Samanea saman',
+            'label' => 'Tinggi',
+            'start' => 30,
+            'gain' => 250,
+            'tau' => 14,
+            'param_a' => 0.00005,
+            'param_b' => 2.0,
+            'root_share' => 0.25,
+            'has_pruning' => 1,
+        ]);
+
+        $storeRes->assertRedirect('/admin/species');
+        $this->assertDatabaseHas('species', [
+            'key' => 'trembesi',
+            'name' => 'Trembesi',
+            'display_name' => 'Samanea saman',
+            'has_pruning' => 1,
+        ]);
+
+        $newSpecies = Species::where('key', 'trembesi')->first();
+
+        // Newly added species appears in tree creation dropdown
+        $createTreeRes = $this->actingAs($admin)->get('/admin/trees/create');
+        $createTreeRes->assertStatus(200);
+        $createTreeRes->assertSee('Trembesi (Samanea saman)');
+
+        // Register a new adopted tree using the newly created species
+        $treeRes = $this->actingAs($admin)->post('/admin/trees', [
+            'tree_code' => 'TR-0999',
+            'token' => 'tr999x',
+            'species_id' => $newSpecies->id,
+            'adopter_name' => 'SINTA DEWI, Bali',
+            'planted_date' => '2026-12-20',
+            'plot' => 'Teba, Blok B',
+        ]);
+        $treeRes->assertRedirect('/admin/trees');
+        $this->assertDatabaseHas('trees', [
+            'tree_code' => 'TR-0999',
+            'species_id' => $newSpecies->id,
+        ]);
+
+        // Cannot delete species while a tree references it
+        $blockedDel = $this->actingAs($admin)->delete("/admin/species/{$newSpecies->id}");
+        $blockedDel->assertRedirect('/admin/species');
+        $blockedDel->assertSessionHas('error');
+        $this->assertDatabaseHas('species', ['id' => $newSpecies->id]);
+
+        // Admin can update species and delete an unused species
+        $unused = Species::create([
+            'key' => 'mahoni_test',
+            'name' => 'Mahoni',
+            'display_name' => 'Swietenia mahagoni',
+            'label' => 'Tinggi',
+            'start' => 25,
+            'gain' => 200,
+            'tau' => 12,
+            'param_a' => 0.00004,
+            'param_b' => 1.9,
+            'root_share' => 0.20,
+            'has_pruning' => false,
+        ]);
+
+        $updateRes = $this->actingAs($admin)->put("/admin/species/{$unused->id}", [
+            'name' => 'Mahoni Jawa',
+            'display_name' => 'Swietenia macrophylla',
+            'key' => 'mahoni_test',
+            'label' => 'Tinggi',
+            'start' => 25,
+            'gain' => 210,
+            'tau' => 12,
+            'param_a' => 0.00004,
+            'param_b' => 1.9,
+            'root_share' => 0.20,
+        ]);
+        $updateRes->assertRedirect('/admin/species');
+        $this->assertDatabaseHas('species', ['id' => $unused->id, 'name' => 'Mahoni Jawa']);
+
+        $deleteRes = $this->actingAs($admin)->delete("/admin/species/{$unused->id}");
+        $deleteRes->assertRedirect('/admin/species');
+        $this->assertDatabaseMissing('species', ['id' => $unused->id]);
+    }
+
+    public function test_adopter_profile_banner_and_profile_panel_work_with_photo_upload(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+
+        $adopter = User::where('email', 'ayuwati@example.com')->first();
+
+        // Dashboard displays profile banner with adopter info and edit link above welcome message
+        $dashRes = $this->actingAs($adopter)
+            ->withSession(['success' => "Selamat datang, {$adopter->name}!"])
+            ->get('/user/dashboard');
+        $dashRes->assertStatus(200);
+        $dashRes->assertSeeInOrder([
+            'adopter-profile-banner',
+            $adopter->email,
+            'Edit Profil &amp; Foto',
+            "Selamat datang, {$adopter->name}!",
+        ], false);
+
+        // Profile panel loads
+        $profileRes = $this->actingAs($adopter)->get('/user/profile');
+        $profileRes->assertStatus(200);
+        $profileRes->assertSee('Profil Penanam (Adopter)');
+        $profileRes->assertSee($adopter->email);
+
+        // Adopter updates personal info & uploads profile photo
+        $avatar = \Illuminate\Http\UploadedFile::fake()->image('avatar_adopter.jpg', 400, 400);
+        $updateRes = $this->actingAs($adopter)->put('/user/profile', [
+            'name' => 'AYU WATI PRATAMA',
+            'email' => 'ayuwati@example.com',
+            'phone' => '081277776666',
+            'city' => 'Gianyar',
+            'bio' => 'Peduli penghijauan Bali bersama Ngempu Flora.',
+            'photo' => $avatar,
+        ]);
+
+        $updateRes->assertRedirect('/user/profile');
+        $adopter->refresh();
+
+        $this->assertSame('AYU WATI PRATAMA', $adopter->name);
+        $this->assertSame('Gianyar', $adopter->city);
+        $this->assertSame('Peduli penghijauan Bali bersama Ngempu Flora.', $adopter->bio);
+        $this->assertNotNull($adopter->photo_path);
+        \Illuminate\Support\Facades\Storage::disk('public')->assertExists($adopter->photo_path);
+
+        // Dashboard banner now renders updated photo & bio
+        $dashAfter = $this->actingAs($adopter)->get('/user/dashboard');
+        $dashAfter->assertStatus(200);
+        $dashAfter->assertSee($adopter->photo_url);
+        $dashAfter->assertSee('Peduli penghijauan Bali bersama Ngempu Flora.');
+        $dashAfter->assertSee('Gianyar');
+    }
+
+    public function test_public_adopter_profiles_page_loads_and_filters_correctly(): void
+    {
+        // Landing page shows navigation link to public adopter profiles
+        $landing = $this->get('/');
+        $landing->assertStatus(200);
+        $landing->assertSee('/adopters');
+        $landing->assertSee('Profil Adopter');
+
+        // Public adopters page loads without login
+        $publicPage = $this->get('/adopters');
+        $publicPage->assertStatus(200);
+        $publicPage->assertSee('Daftar Profil Adopter Pohon');
+        $publicPage->assertSee('AYU WATI');
+        $publicPage->assertSee('DANIEL WONG');
+        $publicPage->assertSee('TR-0142');
+        // Sensitive contact info (email) should NOT be exposed publicly
+        $publicPage->assertDontSee('ayuwati@example.com');
+
+        // Search filter works
+        $filtered = $this->get('/adopters?q=Daniel');
+        $filtered->assertStatus(200);
+        $filtered->assertSee('DANIEL WONG');
+        $filtered->assertDontSee('AYU WATI');
+    }
+
+    public function test_certificate_page_renders_a4_design_without_barcodes_and_with_director_signature(): void
+    {
+        $adopter = User::where('email', 'ayuwati@example.com')->first();
+        $tree = Tree::where('tree_code', 'TR-0142')->first();
+
+        $res = $this->actingAs($adopter)->get("/user/certificate/{$tree->id}");
+        $res->assertStatus(200);
+
+        // Title and certificate number positioned directly beneath title
+        $res->assertSeeInOrder([
+            'Sertifikat Adopsi Pohon',
+            $tree->certificate_number,
+        ]);
+
+        // Single Director signature for Leonardo F. Sahuburua
+        $res->assertSee('Leonardo F. Sahuburua');
+        $res->assertSee('Direktur — Yayasan Kedai Masyarakat');
+        $res->assertDontSee('Koordinator Lapangan');
+
+        // Updated subtitle without "Moringga & Inka", no region after adopter name, and no "has absorbed ... CO₂" in body text
+        $res->assertSee('Program Adopsi Pohon — Indonesia (Yayasan Kedai Masyarakat)');
+        $res->assertDontSee('Moringga &amp; Inka', false);
+        $res->assertSee('AYU WATI');
+        $res->assertDontSee('AYU WATI, DENPASAR');
+        $res->assertDontSee('telah berhasil menyerap');
+
+        // Adoption count pill, 4 detail boxes (no CO2 box), and issue date/location
+        $res->assertSee('JUMLAH ADOPSI: 1 POHON (1 TREE)');
+        $res->assertSee('1 POHON');
+        $res->assertSee('Gianyar, Bali,');
+        $res->assertDontSee('CO₂ Diserap');
+
+        // Download certificate button present (PDF) & uploaded director signature image used
+        $res->assertSee('btn-download-cert');
+        $res->assertSee('Download Sertifikat (PDF)');
+        $res->assertSee('ttd-direktur.png');
+        $res->assertSee('.pdf');
+
+        // All barcodes and QR codes removed from certificate paper
+        $res->assertDontSee('qr-img');
+        $res->assertDontSee('qr-canvas');
+        $res->assertDontSee('barcode-area');
+    }
+
+    public function test_multiple_trees_for_same_adopter_consolidate_into_single_certificate(): void
+    {
+        $species = Species::where('key', 'moringa')->first();
+        $adopter = User::create([
+            'name' => 'ANGGA CANDRA',
+            'email' => 'anggacandra@example.com',
+            'city' => 'Gianyar',
+            'password' => bcrypt('password'),
+            'role' => 'adopter',
+        ]);
+
+        $createdTrees = collect();
+        for ($i = 1; $i <= 5; $i++) {
+            $createdTrees->push(Tree::create([
+                'tree_code' => sprintf('MR-%02d', $i),
+                'token' => 'sqxp5' . $i,
+                'species_id' => $species->id,
+                'adopter_name' => 'ANGGA CANDRA, Gianyar',
+                'user_id' => $adopter->id,
+                'planted_date' => '2026-11-11',
+                'plot' => 'Semaya',
+                'current_week' => 1,
+                'total_weeks' => 12,
+                'last_updated_at' => now(),
+            ]));
+        }
+
+        // Opening certificate via any of the adopter's trees consolidates all 5 into 1 certificate
+        $firstTree = $createdTrees->first();
+        $lastTree = $createdTrees->last();
+        $certRes = $this->actingAs($adopter)->get("/user/certificate/{$firstTree->id}");
+        $certRes->assertStatus(200);
+        $certRes->assertSee('JUMLAH ADOPSI: 5 POHON (5 TREES)');
+        $certRes->assertSee('5 POHON');
+        $certRes->assertSee('MR-01 s.d MR-05');
+        $certRes->assertSee($lastTree->certificate_number);
+        $certRes->assertSee('ANGGA CANDRA');
+        $certRes->assertDontSee('ANGGA CANDRA, GIANYAR');
+        $certRes->assertSee('Gianyar, Bali, 11 November 2026');
+        $certRes->assertSee('Leonardo F. Sahuburua');
+
+        // Dashboard banner also reflects consolidated 5-tree range
+        $dashRes = $this->actingAs($adopter)->get('/user/dashboard');
+        $dashRes->assertStatus(200);
+        $dashRes->assertSee('5 pohon');
+        $dashRes->assertSee('MR-01 s.d MR-05');
+
+        // Admin certificates directory groups all 5 trees into 1 certificate card
+        $admin = User::where('role', 'admin')->first();
+        $adminCerts = $this->actingAs($admin)->get('/admin/certificates?q=Angga');
+        $adminCerts->assertStatus(200);
+        $adminCerts->assertSee('📜 Sertifikat');
+        $adminCerts->assertDontSee('Sertifikat Barcode');
+        $adminCerts->assertSee('Total: 1 sertifikat');
+        $adminCerts->assertSee('MR-01 s.d MR-05');
+        $adminCerts->assertSee('5 Pohon');
+
+        // Switching language to English translates the adoption pill & certificate texts completely
+        $certEn = $this->actingAs($adopter)
+            ->withSession(['locale' => 'en'])
+            ->get("/user/certificate/{$firstTree->id}");
+        $certEn->assertStatus(200);
+        $certEn->assertSee('TOTAL ADOPTION: 5 TREES');
+        $certEn->assertDontSee('JUMLAH ADOPSI:');
+        $certEn->assertSee('5 TREES');
+        $certEn->assertSee('MR-01 to MR-05');
+    }
+
+    public function test_public_footer_renders_ngempu_flora_logo_and_instagram_facebook_youtube_links(): void
+    {
+        $landing = $this->get('/');
+        $landing->assertStatus(200);
+        $landing->assertSee('nf-footer');
+        $landing->assertSee('logo-ngempu-flora.jpg');
+        $landing->assertSee('aria-label="Instagram"', false);
+        $landing->assertSee('aria-label="Facebook"', false);
+        $landing->assertSee('aria-label="YouTube"', false);
+        $landing->assertDontSee('aria-label="LinkedIn"', false);
+        $landing->assertDontSee('aria-label="Twitter"', false);
+        $landing->assertSee('Masuk ke Dashboard');
+        $landing->assertSee('Navigasi Cepat');
+        $landing->assertSee('Akses Portal');
+
+        $adopters = $this->get('/adopters');
+        $adopters->assertStatus(200);
+        $adopters->assertSee('nf-footer');
+        $adopters->assertSee('logo-ngempu-flora.jpg');
+        $adopters->assertSee('aria-label="Instagram"', false);
+        $adopters->assertSee('aria-label="Facebook"', false);
+        $adopters->assertSee('aria-label="YouTube"', false);
+
+        // Authenticated adopter & admin landing views show icon dropdown with Dashboard, Profile, and Log Out
+        $adopter = User::where('email', 'ayuwati@example.com')->first();
+        $adopterLanding = $this->actingAs($adopter)->get('/');
+        $adopterLanding->assertStatus(200);
+        $adopterLanding->assertSee('nav-user-trigger');
+        $adopterLanding->assertSee('nav-user-menu');
+        $adopterLanding->assertSee(route('user.dashboard'));
+        $adopterLanding->assertSee(route('user.profile'));
+        $adopterLanding->assertSee(route('logout'));
+        $adopterLanding->assertSee('Dashboard');
+        $adopterLanding->assertSee('Profil');
+        $adopterLanding->assertSee('Log Out');
+        $adopterLanding->assertDontSee('Dashboard Saya');
+
+        $admin = User::where('role', 'admin')->first();
+        $adminLanding = $this->actingAs($admin)->get('/');
+        $adminLanding->assertStatus(200);
+        $adminLanding->assertSee('nav-user-trigger');
+        $adminLanding->assertSee(route('admin.dashboard'));
+        $adminLanding->assertSee(route('user.profile'));
+        $adminLanding->assertSee(route('logout'));
+        $adminLanding->assertDontSee('Panel Admin');
+    }
+
+    public function test_login_page_does_not_display_demo_accounts_box(): void
+    {
+        $res = $this->get('/login');
+        $res->assertStatus(200);
+        $res->assertDontSee('demo-box');
+        $res->assertDontSee('Akun Uji Coba');
+        $res->assertDontSee('admin@adopsi.test');
+        $res->assertDontSee('ayuwati@example.com');
+        $res->assertDontSee('fillDemo');
+    }
+
+    public function test_vercel_deployment_configuration_and_media_disk_urls_are_valid(): void
+    {
+        $this->assertFileExists(base_path('api/index.php'));
+        $this->assertFileExists(base_path('vercel.json'));
+        $this->assertFileExists(base_path('.vercelignore'));
+
+        $vercelConfig = json_decode((string) file_get_contents(base_path('vercel.json')), true);
+        $this->assertIsArray($vercelConfig);
+        $this->assertSame('vercel-php@0.7.4', $vercelConfig['functions']['api/index.php']['runtime'] ?? null);
+        $this->assertSame('/tmp/views', $vercelConfig['env']['VIEW_COMPILED_PATH'] ?? null);
+        $this->assertSame('cookie', $vercelConfig['env']['SESSION_DRIVER'] ?? null);
+
+        $user = new User(['photo_path' => 'adopter-avatars/1/photo.jpg']);
+        $this->assertSame('/storage/adopter-avatars/1/photo.jpg', $user->photo_url);
+
+        $remoteUser = new User(['photo_path' => 'https://cdn.example.com/avatar.jpg']);
+        $this->assertSame('https://cdn.example.com/avatar.jpg', $remoteUser->photo_url);
     }
 }

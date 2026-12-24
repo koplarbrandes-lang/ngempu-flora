@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Masuk — Ngempu Flora</title>
+    <title>{{ __('app.login_title') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
     <style>
@@ -236,41 +236,6 @@
             margin-bottom: 18px;
         }
 
-        .demo-box {
-            margin-top: 26px;
-            padding: 16px;
-            border-radius: 14px;
-            background: var(--soft);
-            border: 1px solid var(--line);
-            font-size: 13px;
-        }
-        .demo-box b {
-            display: block;
-            margin-bottom: 8px;
-            color: var(--forest);
-            font-size: 13px;
-        }
-        .demo-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            background: var(--sf);
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            padding: 6px 10px;
-            font-size: 12.5px;
-            font-weight: 500;
-            cursor: pointer;
-            color: var(--ink);
-            margin-top: 4px;
-            margin-right: 6px;
-            transition: border-color .15s, transform .1s;
-        }
-        .demo-btn:hover {
-            border-color: var(--leaf);
-            transform: translateY(-1px);
-        }
-
         .back-link {
             display: flex;
             align-items: center;
@@ -284,16 +249,23 @@
             transition: color .15s;
         }
         .back-link:hover { color: var(--forest); }
+        @media (max-width: 480px) {
+            body { padding: 16px 12px; }
+            .login-card { padding: 26px 18px; border-radius: 20px; }
+        }
     </style>
 </head>
 <body>
     <div class="login-card">
+        <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
+            @include('components.lang-switcher')
+        </div>
         <!-- Logo Ngempu Flora yang mengarah ke landing page utama -->
-        <a href="{{ url('/') }}" class="brand-link" title="Menuju Landing Page Utama Ngempu Flora">
+        <a href="{{ url('/') }}" class="brand-link" title="{{ __('app.brand_landing_title') }}">
             <img src="{{ asset('images/logo-ngempu-flora.jpg') }}" alt="Logo Ngempu Flora" style="width:48px; height:48px; border-radius:50%; object-fit:cover; box-shadow:0 3px 10px rgba(20,56,35,0.2);">
             <span class="brand-name">Ngempu Flora</span>
         </a>
-        <p class="sub">Masuk untuk mengakses dashboard Anda</p>
+        <p class="sub">{{ __('app.login_sub') }}</p>
 
         @if (session('success'))
             <div class="alert-success">✓ {{ session('success') }}</div>
@@ -315,17 +287,17 @@
             @csrf
 
             <div class="form-group">
-                <label for="email">Alamat Email</label>
-                <input id="email" name="email" type="email" value="{{ old('email') }}" placeholder="nama@email.com" required autofocus>
+                <label for="email">{{ __('app.email_label') }}</label>
+                <input id="email" name="email" type="email" value="{{ old('email') }}" placeholder="{{ __('app.email_placeholder') }}" required autofocus>
             </div>
 
             <div class="form-group">
                 <div class="label-row">
-                    <label for="password">Password</label>
+                    <label for="password">{{ __('app.password_label') }}</label>
                 </div>
                 <div class="input-wrap">
                     <input id="password" name="password" type="password" placeholder="••••••••" required>
-                    <button type="button" class="eye-toggle-btn" id="togglePasswordBtn" aria-label="Lihat password" title="Tampilkan/Sembunyikan Password">
+                    <button type="button" class="eye-toggle-btn" id="togglePasswordBtn" aria-label="{{ __('app.show_password') }}" title="{{ __('app.toggle_password_title') }}">
                         <!-- Icon Eye (Default) -->
                         <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
@@ -344,36 +316,20 @@
 
             <label class="remember-row">
                 <input type="checkbox" name="remember" value="1">
-                <span>Ingat saya di perangkat ini</span>
+                <span>{{ __('app.remember_me') }}</span>
             </label>
 
-            <button type="submit" class="btn">Masuk ke Akun</button>
+            <button type="submit" class="btn">{{ __('app.login_btn') }}</button>
         </form>
 
-        <!-- KOTAK AKUN DEMO SIAP PAKAI -->
-        <div class="demo-box">
-            <b>🔑 Akun Uji Coba (Klik untuk Mengisi):</b>
-            <div>
-                <button type="button" class="demo-btn" onclick="fillDemo('admin@adopsi.test', 'admin123')">
-                    👨‍💼 Admin Kebun
-                </button>
-                <button type="button" class="demo-btn" onclick="fillDemo('ayuwati@example.com', 'user123')">
-                    🌿 Adopter (Ayu Wati)
-                </button>
-            </div>
-        </div>
-
         <a href="{{ url('/') }}" class="back-link">
-            ← Kembali ke Halaman Depan
+            {{ __('app.back_to_home') }}
         </a>
     </div>
 
     <script>
-        function fillDemo(email, pass) {
-            document.getElementById('email').value = email;
-            const passInput = document.getElementById('password');
-            passInput.value = pass;
-        }
+        const T_SHOW_PASS = @json(__('app.show_password'));
+        const T_HIDE_PASS = @json(__('app.hide_password'));
 
         // Toggle Password Visibility
         const toggleBtn = document.getElementById('togglePasswordBtn');
@@ -388,12 +344,12 @@
                     passwordInput.setAttribute('type', 'text');
                     eyeIcon.style.display = 'none';
                     eyeOffIcon.style.display = 'block';
-                    toggleBtn.setAttribute('aria-label', 'Sembunyikan password');
+                    toggleBtn.setAttribute('aria-label', T_HIDE_PASS);
                 } else {
                     passwordInput.setAttribute('type', 'password');
                     eyeIcon.style.display = 'block';
                     eyeOffIcon.style.display = 'none';
-                    toggleBtn.setAttribute('aria-label', 'Lihat password');
+                    toggleBtn.setAttribute('aria-label', T_SHOW_PASS);
                 }
                 passwordInput.focus();
             });

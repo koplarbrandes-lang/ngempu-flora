@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', $isEdit ? 'Edit Data Pohon ' . $tree->tree_code : 'Pendaftaran Pohon Baru')
+@section('title', $isEdit ? __('app.tree_form_edit_tab', ['code' => $tree->tree_code]) : __('app.tree_form_create_title'))
 
 @push('styles')
 <style>
@@ -38,12 +38,12 @@
 <section>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <div>
-            <h1>{{ $isEdit ? 'Edit Data Pohon: ' . $tree->tree_code : 'Pendaftaran Pohon Baru' }}</h1>
+            <h1>{{ $isEdit ? __('app.tree_form_edit_title', ['code' => $tree->tree_code]) : __('app.tree_form_create_title') }}</h1>
             <p class="fine" style="margin:2px 0 0;">
-                {{ $isEdit ? 'Perbarui informasi adopsi dan spesifikasi pohon.' : 'Isi formulir untuk menambahkan pohon baru ke sistem adopsi.' }}
+                {{ $isEdit ? __('app.tree_form_edit_sub') : __('app.tree_form_create_sub') }}
             </p>
         </div>
-        <a href="{{ route('admin.trees') }}" class="btn alt">← Kembali ke Daftar</a>
+        <a href="{{ route('admin.trees') }}" class="btn alt">{{ __('app.btn_back_to_list') }}</a>
     </div>
 
     @if ($errors->any())
@@ -63,34 +63,41 @@
                 @method('PUT')
             @endif
 
-            <h2 style="font-size:17px; margin-bottom:8px; color:var(--moss);">1. Identitas Pohon & QR Code</h2>
+            <h2 style="font-size:17px; margin-bottom:8px; color:var(--moss);">{{ __('app.sec1_title') }}</h2>
             
             <div class="two">
                 <div>
-                    <label for="tree_code">Kode Pohon (Tree Code)</label>
+                    <label for="tree_code">{{ __('app.tree_code_label') }}</label>
                     <input id="tree_code" name="tree_code" type="text" 
                         value="{{ old('tree_code', $isEdit ? $tree->tree_code : $suggestedCode) }}" 
-                        placeholder="Contoh: TR-0156" required>
-                    <div class="hint">Kode unik pengenal fisik pohon di lapangan.</div>
+                        placeholder="TR-0156" required>
+                    <div class="hint">{{ __('app.tree_code_hint') }}</div>
                 </div>
 
                 <div>
-                    <label for="token">Token Keamanan QR (6 Karakter)</label>
+                    <label for="token">{{ __('app.qr_token_label') }}</label>
                     <div class="token-row">
                         <input id="token" name="token" type="text" 
                             value="{{ old('token', $isEdit ? $tree->token : $suggestedToken) }}" 
-                            placeholder="Contoh: k7f2q9" required>
-                        <button type="button" class="btn alt" style="padding:0 12px;" onclick="generateToken()" title="Acak Token">
+                            placeholder="k7f2q9" required>
+                        <button type="button" class="btn alt" style="padding:0 12px;" onclick="generateToken()" title="Generate Token">
                             🎲
                         </button>
                     </div>
-                    <div class="hint">Token acak mencegah URL adopsi ditebak orang lain.</div>
+                    <div class="hint">{{ __('app.qr_token_hint') }}</div>
                 </div>
             </div>
 
             <div class="two" style="margin-top:6px;">
                 <div>
-                    <label for="species_id">Spesies / Jenis Pohon</label>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin:12px 0 5px;">
+                        <label for="species_id" style="margin:0;">{{ __('app.species_label') }}</label>
+                        @if (!$isEdit)
+                            <a href="{{ route('admin.species.create', ['redirect_to' => 'trees_create']) }}" class="btn alt" style="font-size:11.5px; padding:3px 9px;">
+                                {{ __('app.btn_manage_species_link') }}
+                            </a>
+                        @endif
+                    </div>
                     <select id="species_id" name="species_id" required onchange="updateSpeciesInfo()">
                         @foreach ($species as $sp)
                             <option value="{{ $sp->id }}" 
@@ -104,28 +111,28 @@
                 </div>
 
                 <div>
-                    <label for="plot">Plot Lahan / Lokasi Tanam</label>
+                    <label for="plot">{{ __('app.plot_label') }}</label>
                     <input id="plot" name="plot" type="text" 
                         value="{{ old('plot', $tree->plot) }}" 
-                        placeholder="Contoh: Semaya, Lajur 4 - 5 Pohon">
+                        placeholder="Semaya, Row 4">
                 </div>
             </div>
 
             <div class="section-divider"></div>
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-                <h2 style="font-size:17px; margin:0; color:var(--moss);">2. Informasi Adopter & Penanaman</h2>
+                <h2 style="font-size:17px; margin:0; color:var(--moss);">{{ __('app.sec2_title') }}</h2>
                 <a href="{{ route('admin.adopters.create', ['redirect_to' => 'trees_create']) }}" class="btn alt" style="font-size:12px; padding:4px 10px;">
-                    + Daftarkan Adopter Baru
+                    {{ __('app.btn_register_adopter') }}
                 </a>
             </div>
 
             <!-- PILIH ADOPTER DARI USER TERSEDIA -->
             <div style="margin-bottom:14px; background:var(--soft); padding:14px; border-radius:14px; border:1px solid var(--line);">
                 <label for="user_id" style="margin-top:0; color:var(--moss);">
-                    Pilih Adopter dari Pengguna yang Tersedia
+                    {{ __('app.select_adopter_label') }}
                 </label>
                 <select id="user_id" name="user_id" onchange="onAdopterSelect(this)" style="background:var(--sf); font-weight:600;">
-                    <option value="" data-name="" data-city="" data-formatted="">-- Pilih Adopter atau Isi Manual di Bawah --</option>
+                    <option value="" data-name="" data-city="" data-formatted="">{{ __('app.select_adopter_placeholder') }}</option>
                     @foreach ($users as $user)
                         <option value="{{ $user->id }}" 
                             data-name="{{ $user->name }}" 
@@ -137,21 +144,21 @@
                     @endforeach
                 </select>
                 <div class="hint" style="color:var(--moss);">
-                    💡 Memilih pengguna di atas akan otomatis mengisi nama & domisili adopter serta langsung menghubungkan pohon ke dashboard pengguna tersebut.
+                    💡 {{ __('app.select_adopter_hint') }}
                 </div>
             </div>
 
             <div class="two">
                 <div>
-                    <label for="adopter_name">Nama Adopter & Lokasi</label>
+                    <label for="adopter_name">{{ __('app.adopter_name_loc_label') }}</label>
                     <input id="adopter_name" name="adopter_name" type="text" 
                         value="{{ old('adopter_name', $tree->adopter_name) }}" 
-                        placeholder="Contoh: BUDI SANTOSO, Surabaya" required>
-                    <div class="hint">Nama yang tampil di halaman monitoring dan sertifikat pohon.</div>
+                        placeholder="BUDI SANTOSO, Surabaya" required>
+                    <div class="hint">{{ __('app.adopter_name_loc_hint') }}</div>
                 </div>
 
                 <div>
-                    <label for="planted_date">Tanggal Penanaman</label>
+                    <label for="planted_date">{{ __('app.planted_date_label') }}</label>
                     <input id="planted_date" name="planted_date" type="date" 
                         value="{{ old('planted_date', $isEdit ? $tree->planted_date->format('Y-m-d') : now()->format('Y-m-d')) }}" required>
                 </div>
@@ -159,7 +166,7 @@
 
             <div class="two" style="margin-top:6px;">
                 <div>
-                    <label for="total_weeks">Target Durasi Program (Total Bulan)</label>
+                    <label for="total_weeks">{{ __('app.total_months_label') }}</label>
                     <div style="display:flex; gap:6px; align-items:center;">
                         <button type="button" class="btn alt" style="padding:9px 14px; font-size:16px; font-weight:700;" onclick="changeWeeks(-1)">−</button>
                         <input id="total_weeks" name="total_weeks" type="number" min="1" max="120" 
@@ -167,63 +174,63 @@
                             style="text-align:center; font-weight:700; width:100%;" required>
                         <button type="button" class="btn alt" style="padding:9px 14px; font-size:16px; font-weight:700;" onclick="changeWeeks(1)">+</button>
                     </div>
-                    <div class="hint">Durasi standar adalah 12 bulan. Admin dapat menambah atau mengurangi durasi kapan saja.</div>
+                    <div class="hint">{{ __('app.total_months_hint') }}</div>
                 </div>
                 <div></div>
             </div>
 
             @if (!$isEdit)
                 <div class="section-divider"></div>
-                <h2 style="font-size:17px; margin-bottom:4px; color:var(--moss);">3. Pengukuran Awal (Bulan ke-1) — Opsional</h2>
-                <p class="fine" style="margin:0 0 10px;">Jika pohon langsung diukur saat ditanam, data ini akan otomatis disimpan sebagai Bulan 1.</p>
+                <h2 style="font-size:17px; margin-bottom:4px; color:var(--moss);">{{ __('app.sec3_title') }}</h2>
+                <p class="fine" style="margin:0 0 10px;">{{ __('app.sec3_sub') }}</p>
 
                 <div class="two">
                     <div>
-                        <label for="initial_measurement_cm" id="initial_label">Tinggi Awal (cm)</label>
+                        <label for="initial_measurement_cm" id="initial_label">{{ __('app.initial_height_label') }}</label>
                         <input id="initial_measurement_cm" name="initial_measurement_cm" type="number" step="0.1" min="0" 
                             value="{{ old('initial_measurement_cm') }}" 
-                            placeholder="Contoh: 20">
+                            placeholder="20">
                     </div>
 
                     <div>
-                        <label for="initial_leaf_count">Jumlah Daun Awal</label>
+                        <label for="initial_leaf_count">{{ __('app.initial_leaves_label') }}</label>
                         <input id="initial_leaf_count" name="initial_leaf_count" type="number" min="0" 
                             value="{{ old('initial_leaf_count') }}" 
-                            placeholder="Contoh: 8">
+                            placeholder="8">
                     </div>
                 </div>
 
                 <div style="margin-top:8px;">
-                    <label for="initial_note">Catatan Penanaman Awal</label>
+                    <label for="initial_note">{{ __('app.initial_note_label') }}</label>
                     <textarea id="initial_note" name="initial_note" rows="2" 
-                        placeholder="Contoh: Pohon baru ditanam dengan pupuk kompos organik. Kondisi daun segar.">{{ old('initial_note') }}</textarea>
+                        placeholder="...">{{ old('initial_note') }}</textarea>
                 </div>
 
                 <div style="margin-top:14px; background:var(--soft); padding:16px; border-radius:14px; border:1px dashed var(--leaf);">
                     <label for="initial_photo" style="margin-top:0; color:var(--moss); font-weight:700;">
-                        📷 Foto Kondisi Pohon Saat Pertama Didaftarkan (Bulan ke-1)
+                        📷 {{ __('app.initial_photo_label') }}
                     </label>
                     <input id="initial_photo" name="initial_photo" type="file" accept="image/jpeg,image/png,image/jpg,image/webp" 
                         onchange="previewInitialPhoto(this)" style="background:var(--sf); padding:8px;">
                     <div class="hint" style="margin-top:6px;">
-                        Unggah foto dokumentasi bibit/pohon yang baru ditanam. Format: JPG, PNG, WEBP (Maksimal 5MB).
+                        {{ __('app.initial_photo_hint') }}
                     </div>
                     
                     <div id="photo-preview-wrap" style="display:none; margin-top:12px; align-items:center; gap:12px;">
-                        <img id="photo-preview" src="" alt="Pratinjau Foto Awal" 
+                        <img id="photo-preview" src="" alt="Preview" 
                             style="width:90px; height:90px; object-fit:cover; border-radius:10px; border:2px solid var(--leaf); box-shadow:0 2px 8px rgba(0,0,0,0.1);">
                         <div>
                             <b id="photo-filename" style="font-size:13px; color:var(--moss); display:block;"></b>
-                            <small class="fine">Foto siap diunggah sebagai foto resmi Bulan ke-1.</small>
+                            <small class="fine">{{ __('app.initial_photo_ready') }}</small>
                         </div>
                     </div>
                 </div>
             @endif
 
             <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:24px; padding-top:16px; border-top:1px solid var(--line);">
-                <a href="{{ route('admin.trees') }}" class="btn alt">Batal</a>
+                <a href="{{ route('admin.trees') }}" class="btn alt">{{ __('app.cancel') }}</a>
                 <button type="submit" class="btn">
-                    {{ $isEdit ? '✓ Simpan Perubahan' : '🌱 Daftarkan Pohon Baru' }}
+                    {{ $isEdit ? '✓ ' . __('app.save_changes') : __('app.btn_register_tree') }}
                 </button>
             </div>
         </form>

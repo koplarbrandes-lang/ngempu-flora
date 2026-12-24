@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Ngempu Flora — Solusi Iklim Nyata dengan Adopsi Moringa & Kacang Inka</title>
+    <title>{{ __('app.landing_title') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
     <style>
@@ -43,13 +43,14 @@
         }
 
         * { box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
+        html { scroll-behavior: smooth; overflow-x: hidden; }
         body {
             margin: 0;
             background: var(--bg);
             color: var(--ink);
             font: 400 16px/1.65 "Plus Jakarta Sans", system-ui, sans-serif;
             -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
         }
 
         h1, h2, h3, h4, .brand-font {
@@ -63,30 +64,11 @@
             margin: 0 auto;
             padding: 0 24px;
         }
+        @media(max-width: 600px) {
+            .container { padding: 0 16px; }
+        }
 
-        /* NAVBAR */
-        nav.navbar {
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            background: rgba(250, 250, 247, 0.88);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border-bottom: 1px solid var(--line);
-            padding: 16px 0;
-            transition: all .2s;
-        }
-        @media (prefers-color-scheme: dark) {
-            nav.navbar {
-                background: rgba(11, 20, 15, 0.88);
-            }
-        }
-        .nav-inner {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 16px;
-        }
+        /* BRAND (for Footer) */
         .brand {
             font-family: "Bricolage Grotesque", sans-serif;
             font-size: 21px;
@@ -97,10 +79,7 @@
             align-items: center;
             gap: 10px;
             letter-spacing: -.02em;
-            transition: transform .15s ease;
-        }
-        .brand:hover {
-            transform: translateY(-1px);
+            white-space: nowrap;
         }
         .brand-logo-img {
             width: 38px;
@@ -109,31 +88,7 @@
             object-fit: cover;
             box-shadow: 0 4px 10px rgba(20, 56, 35, 0.18);
             display: block;
-        }
-
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 28px;
-            list-style: none;
-            margin: 0;
-            padding: 0;
-        }
-        @media(max-width: 890px) {
-            .nav-links { display: none; }
-        }
-        .nav-links a {
-            color: var(--muted);
-            text-decoration: none;
-            font-weight: 500;
-            font-size: 14.5px;
-            transition: color .2s;
-        }
-        .nav-links a:hover { color: var(--forest); }
-        .nav-actions {
-            display: flex;
-            align-items: center;
-            gap: 10px;
+            flex-shrink: 0;
         }
 
         /* BUTTONS */
@@ -178,13 +133,13 @@
             border-radius: 999px;
         }
 
-        /* HERO SECTION WITH CLIMATE SPLIT BACKGROUND */
+        /* HERO SECTION WITH NGEMPU FLORA GARDEN AERIAL BACKGROUND */
         .hero {
-            padding: 90px 0 60px;
+            padding: 112px 0 60px;
             text-align: center;
             position: relative;
-            background: linear-gradient(180deg, rgba(10, 24, 16, 0.72) 0%, rgba(13, 30, 20, 0.82) 40%, rgba(10, 24, 16, 0.94) 100%),
-                        url("{{ asset('images/hero-forest-climate-bg.jpg') }}") center center / cover no-repeat;
+            background: linear-gradient(180deg, rgba(10, 24, 16, 0.62) 0%, rgba(13, 30, 20, 0.72) 45%, rgba(10, 24, 16, 0.88) 100%),
+                        url("{{ asset('images/hero-ngempu-garden-bg.jpg') }}") center center / cover no-repeat;
             color: #FFFFFF;
         }
         .hero-pill {
@@ -569,8 +524,42 @@
         /* LIVE ADOPTED TREES SHOWCASE */
         .showcase-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
             gap: 20px;
+        }
+
+        /* MOBILE SMARTPHONE TUNING */
+        @media(max-width: 640px) {
+            .hero { padding: 86px 0 38px; }
+            .hero-pill { font-size: 12px; padding: 6px 14px; margin-bottom: 18px; }
+            .hero h1 { font-size: clamp(28px, 8.2vw, 40px); margin-bottom: 14px; }
+            .hero p.lead { font-size: 15px; margin-bottom: 26px; }
+            .hero-cta { gap: 10px; margin-bottom: 34px; flex-direction: column; align-items: stretch; }
+            .hero-cta .btn-lg { width: 100%; padding: 12px 20px; font-size: 14.5px; }
+            .trust-section { margin-bottom: 32px; padding: 0; }
+            .trust-logos { gap: 8px; }
+            .trust-badge { font-size: 12px; padding: 5px 12px; }
+            .stats-grid { padding: 20px 18px; gap: 14px; }
+            .stat-item .num { font-size: 26px; }
+
+            section { padding: 52px 0; }
+            .section-header { margin-bottom: 32px; }
+            .section-header h2 { font-size: 26px; }
+            .section-header p { font-size: 15px; }
+
+            .species-card-img-wrap { height: 190px; }
+            .species-card-body { padding: 20px 18px; }
+            .species-card h3 { font-size: 23px; }
+            .spec-list li { flex-direction: column; gap: 2px; font-size: 14px; }
+            .spec-list li b { min-width: 0; }
+
+            .ipcc-box { padding: 26px 18px; margin-top: 28px; }
+            .ipcc-box h3 { font-size: 22px; }
+            .f-chip { font-size: 13px; padding: 9px 13px; width: 100%; }
+
+            .cta-banner { padding: 42px 20px; margin: 36px 0; border-radius: 22px; }
+            .cta-banner h2 { font-size: 26px; }
+            .cta-banner p { font-size: 15px; margin-bottom: 24px; }
         }
         .showcase-card {
             background: var(--surface);
@@ -684,124 +673,43 @@
             line-height: 1.6;
         }
 
-        /* FOOTER */
-        footer {
-            border-top: 1px solid var(--line);
-            padding: 60px 0 34px;
-            color: var(--muted);
-            font-size: 14px;
-            background: var(--surface);
-        }
-        .footer-grid {
-            display: grid;
-            grid-template-columns: 2fr 1fr 1fr;
-            gap: 36px;
-            margin-bottom: 44px;
-        }
-        @media(max-width: 700px) {
-            .footer-grid { grid-template-columns: 1fr; }
-        }
-        .footer-col h5 {
-            color: var(--ink);
-            font-size: 16px;
-            margin-bottom: 16px;
-            font-family: "Bricolage Grotesque", sans-serif;
-            font-weight: 700;
-        }
-        .footer-col ul {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-            display: grid;
-            gap: 10px;
-        }
-        .footer-col a {
-            color: var(--muted);
-            text-decoration: none;
-            transition: color .15s;
-        }
-        .footer-col a:hover { color: var(--forest); }
-        .footer-bottom {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-            padding-top: 24px;
-            border-top: 1px solid var(--line);
-            font-size: 13.5px;
-        }
     </style>
 </head>
 <body>
 
-    <!-- TOP NAVIGATION -->
-    <nav class="navbar">
-        <div class="container nav-inner">
-            <!-- Brand Logo mengarah ke landing page utama -->
-            <a href="{{ url('/') }}" class="brand" title="Ngempu Flora - Beranda">
-                <img src="{{ asset('images/logo-ngempu-flora.jpg') }}" alt="Logo Ngempu Flora" class="brand-logo-img">
-                <span>Ngempu Flora</span>
-            </a>
-
-            <ul class="nav-links">
-                <li><a href="#krisis">Krisis Iklim</a></li>
-                <li><a href="#spesies">Moringa & Kacang Inka</a></li>
-                <li><a href="#sains">Standar Karbon (IPCC)</a></li>
-                <li><a href="#cara-kerja">Cara Kerja</a></li>
-                <li><a href="#pohon">Pohon Teradopsi</a></li>
-            </ul>
-
-            <div class="nav-actions">
-                @auth
-                    @if(Auth::user()->isAdmin())
-                        <a href="{{ route('admin.dashboard') }}" class="btn">
-                            👨‍💼 Panel Admin
-                        </a>
-                    @else
-                        <a href="{{ route('user.dashboard') }}" class="btn">
-                            🌿 Dashboard Saya
-                        </a>
-                    @endif
-                @else
-                    <a href="{{ route('login') }}" class="btn">
-                        Get started / Masuk
-                    </a>
-                @endauth
-            </div>
-        </div>
-    </nav>
+    <!-- FLOATING PILL NAVIGATION -->
+    @include('components.public-navbar')
 
     <!-- HERO SECTION -->
     <header class="hero">
         <div class="container">
             <div class="hero-pill">
-                <span>🌱</span> Aksi Iklim Terukur &middot; Pemantauan Bulanan Terverifikasi
+                <span>🌱</span> {{ __('app.hero_pill') }}
             </div>
 
             <h1>
-                World-class platform for <br>
-                <span class="gradient">sustainable climate solutions.</span>
+                {{ __('app.hero_h1_top') }} <br>
+                <span class="gradient">{{ __('app.hero_h1_gradient') }}</span>
             </h1>
 
             <p class="lead">
-                Kami menyediakan solusi adopsi pohon terukur yang disesuaikan untuk menyerap emisi CO<sub>2</sub> atmosfer secara nyata, dipantau bulanan dengan sains allometrik berstandar global.
+                {!! __('app.hero_lead') !!}
             </p>
 
             <div class="hero-cta">
                 @auth
                     <a href="{{ route('user.dashboard') }}" class="btn btn-lg btn-hero-primary">
-                        🌿 Buka Dashboard Adopter
+                        🌿 {{ __('app.hero_cta_dashboard') }}
                     </a>
                     <a href="#pohon" class="btn btn-lg btn-hero-alt">
-                        Lihat Pohon Aktif
+                        {{ __('app.hero_cta_active_trees') }}
                     </a>
                 @else
                     <a href="{{ route('login') }}" class="btn btn-lg btn-hero-primary">
-                        Mulai Adopsi / Masuk
+                        {{ __('app.hero_cta_start') }}
                     </a>
                     <a href="#cara-kerja" class="btn btn-lg btn-hero-alt">
-                        Pelajari Cara Kerja
+                        {{ __('app.hero_cta_learn') }}
                     </a>
                 @endauth
             </div>
@@ -809,14 +717,14 @@
             <!-- TRUST BADGES SECTION -->
             <div class="trust-section">
                 <div class="trust-label">
-                    Dipercaya oleh mitra konservasi, akademisi, dan adopter dari berbagai penjuru
+                    {{ __('app.trust_label') }}
                 </div>
                 <div class="trust-logos">
-                    <span class="trust-badge">🌿 IPCC Framework</span>
-                    <span class="trust-badge">🌱 Yayasan Kedai Masyarakat</span>
-                    <span class="trust-badge">🌾 Kebun Konservasi Bali</span>
-                    <span class="trust-badge">🧪 Allometric Carbon Index</span>
-                    <span class="trust-badge">📊 Verified Metric Tracking</span>
+                    <span class="trust-badge">🌿 {{ __('app.trust_ipcc') }}</span>
+                    <span class="trust-badge">🌱 {{ __('app.trust_yayasan') }}</span>
+                    <span class="trust-badge">🌾 {{ __('app.trust_garden') }}</span>
+                    <span class="trust-badge">🧪 {{ __('app.trust_index') }}</span>
+                    <span class="trust-badge">📊 {{ __('app.trust_tracking') }}</span>
                 </div>
             </div>
 
@@ -824,19 +732,19 @@
             <div class="stats-grid">
                 <div class="stat-item">
                     <div class="num">{{ $totalTrees }}</div>
-                    <div class="label">Pohon Aktif Ditanam</div>
+                    <div class="label">{{ __('app.stat_active_trees') }}</div>
                 </div>
                 <div class="stat-item">
                     <div class="num">{{ $totalCO2Formatted }}</div>
-                    <div class="label">Total CO₂ Berhasil Diserap</div>
+                    <div class="label">{{ __('app.stat_total_co2') }}</div>
                 </div>
                 <div class="stat-item">
-                    <div class="num">12 Bulan</div>
-                    <div class="label">Program Perawatan Intensif</div>
+                    <div class="num">{{ __('app.months_duration', ['n' => 12]) }}</div>
+                    <div class="label">{{ __('app.stat_program_duration') }}</div>
                 </div>
                 <div class="stat-item">
                     <div class="num">100%</div>
-                    <div class="label">Transparansi Laporan Lapangan</div>
+                    <div class="label">{{ __('app.stat_transparency') }}</div>
                 </div>
             </div>
         </div>
@@ -847,29 +755,28 @@
         <div class="container">
             <div class="climate-grid">
                 <div>
-                    <span class="section-tag">Urgensi Planet Kita</span>
-                    <h2>Mengapa Menjaga Iklim Menjadi Tanggung Jawab Bersama?</h2>
+                    <span class="section-tag">{{ __('app.climate_tag') }}</span>
+                    <h2>{{ __('app.climate_h2') }}</h2>
                     <p style="color:var(--muted); font-size:16.5px; margin-top:14px; line-height:1.7;">
-                        Setiap tahun, miliaran ton emisi karbon dioksida (CO<sub>2</sub>) dilepaskan ke atmosfer, memicu kenaikan suhu bumi, kekeringan berkepanjangan, dan cuaca ekstrem. 
-                        <b>Fotosintesis alami adalah teknologi penangkap karbon terhebat yang pernah ada</b>—pohon mengikat karbon bebas dari udara dan menguncinya menjadi batang kayu, akar, serta biomassa tanah.
+                        {!! __('app.climate_p1') !!}
                     </p>
                     <p style="color:var(--muted); font-size:16.5px; line-height:1.7;">
-                        Namun, masalah program tanam pohon konvensional adalah <b>kurangnya pemantauan lanjutan</b>. Jutaan pohon ditanam lalu mati karena tidak dirawat. Melalui program adopsi ini, setiap pohon dijamin kelangsungan hidupnya dengan pemantauan fisik berkala setiap bulan.
+                        {!! __('app.climate_p2') !!}
                     </p>
                 </div>
 
                 <div class="climate-fact">
                     <div class="fact-card">
-                        <h4>🔥 Krisis Pemanasan Global</h4>
-                        <p>Kenaikan suhu di atas 1.5°C mengancam ketahanan pangan dan kestabilan ekosistem pulau tropis Indonesia.</p>
+                        <h4>🔥 {{ __('app.fact_warming_h4') }}</h4>
+                        <p>{{ __('app.fact_warming_p') }}</p>
                     </div>
                     <div class="fact-card">
-                        <h4>🌳 Penyerapan Karbon Permanen</h4>
-                        <p>Pohon menyerap karbon selama puluhan tahun. Biomassa akar menyimpan karbon di bawah tanah secara stabil.</p>
+                        <h4>🌳 {{ __('app.fact_carbon_h4') }}</h4>
+                        <p>{{ __('app.fact_carbon_p') }}</p>
                     </div>
                     <div class="fact-card">
-                        <h4>📱 Transparansi Data Bulanan</h4>
-                        <p>Setiap adopter dapat melihat pertumbuhan milimeter demi milimeter melalui foto dan metrik yang diunggah staf ahli kami.</p>
+                        <h4>📱 {{ __('app.fact_data_h4') }}</h4>
+                        <p>{{ __('app.fact_data_p') }}</p>
                     </div>
                 </div>
             </div>
@@ -880,39 +787,39 @@
     <section id="spesies" style="background:var(--soft);">
         <div class="container">
             <div class="section-header">
-                <span class="section-tag">Spesies Pilihan Kebun</span>
-                <h2>Mengapa Memilih Pohon Kelor (Moringa) & Kacang Inka?</h2>
-                <p>Kedua tanaman ini dipilih secara ilmiah karena kombinasi laju pertumbuhan yang sangat cepat, daya tahan terhadap iklim tropis, serta manfaat ekologis dan sosial yang luar biasa.</p>
+                <span class="section-tag">{{ __('app.species_tag') }}</span>
+                <h2>{{ __('app.species_h2') }}</h2>
+                <p>{{ __('app.species_lead') }}</p>
             </div>
 
             <div class="species-grid">
                 <!-- CARD MORINGA -->
                 <div class="species-card moringa">
                     <div class="species-card-img-wrap">
-                        <img src="{{ asset('images/species-moringa.jpg') }}" alt="Pohon Kelor (Moringa oleifera)" class="species-card-img" onerror="this.src='{{ asset('images/logo-ngempu-flora.jpg') }}'">
+                        <img src="{{ asset('images/species-moringa.jpg') }}" alt="{{ __('app.moringa_h3') }}" class="species-card-img" onerror="this.src='{{ asset('images/logo-ngempu-flora.jpg') }}'">
                         <span class="species-card-img-badge">🌿 Moringa oleifera</span>
                     </div>
 
                     <div class="species-card-body">
                         <div>
-                            <span class="species-badge badge-moringa">Pohon Pertumbuhan Cepat & Biomassa</span>
-                            <h3>Pohon Kelor (Moringa)</h3>
+                            <span class="species-badge badge-moringa">{{ __('app.moringa_badge') }}</span>
+                            <h3>{{ __('app.moringa_h3') }}</h3>
                             <span class="scientific">Moringa oleifera</span>
 
                             <p style="color:var(--muted); font-size:15px; line-height:1.6;">
-                                Dikenal di seluruh dunia sebagai <i>"Miracle Tree"</i> (Pohon Keajaiban). Moringa tumbuh sangat cepat (bisa mencapai 2-3 meter dalam 6 bulan), menjadikannya mesin fotosintesis yang sangat efektif dalam menangkap CO<sub>2</sub> atmosfer secara instan.
+                                {!! __('app.moringa_desc') !!}
                             </p>
 
                             <ul class="spec-list">
-                                <li><b>Laju Serapan Karbon:</b> Hingga 20–50x lebih tinggi dibanding vegetasi rata-rata tropis per hektar.</li>
-                                <li><b>Sistem Perakaran:</b> Akar tunggang dalam yang menahan air tanah dan mencegah erosi lereng.</li>
-                                <li><b>Manfaat Pangkasan:</b> Ranting dan daun yang dipangkas (*pruning*) diolah menjadi pupuk hijau berkarbon tinggi.</li>
-                                <li><b>Karakteristik Tanam:</b> Tahan kekeringan dan mampu merevitalisasi lahan kritis tandus.</li>
+                                <li><b>{{ __('app.moringa_li1_label') }}</b> {{ __('app.moringa_li1_text') }}</li>
+                                <li><b>{{ __('app.moringa_li2_label') }}</b> {{ __('app.moringa_li2_text') }}</li>
+                                <li><b>{{ __('app.moringa_li3_label') }}</b> {!! __('app.moringa_li3_text') !!}</li>
+                                <li><b>{{ __('app.moringa_li4_label') }}</b> {{ __('app.moringa_li4_text') }}</li>
                             </ul>
                         </div>
 
                         <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--line);">
-                            <small style="color:var(--muted); display:block; font-size:13px;">Parameter Allometrik: A = 0.00004, B = 1.9, Akar +25%</small>
+                            <small style="color:var(--muted); display:block; font-size:13px;">{{ __('app.moringa_params') }}</small>
                         </div>
                     </div>
                 </div>
@@ -920,30 +827,30 @@
                 <!-- CARD INCA NUT -->
                 <div class="species-card inca">
                     <div class="species-card-img-wrap">
-                        <img src="{{ asset('images/species-inca.jpg') }}" alt="Kacang Inka (Sacha Inchi)" class="species-card-img" onerror="this.src='{{ asset('images/logo-ngempu-flora.jpg') }}'">
+                        <img src="{{ asset('images/species-inca.jpg') }}" alt="{{ __('app.inca_h3') }}" class="species-card-img" onerror="this.src='{{ asset('images/logo-ngempu-flora.jpg') }}'">
                         <span class="species-card-img-badge">⭐ Plukenetia volubilis</span>
                     </div>
 
                     <div class="species-card-body">
                         <div>
-                            <span class="species-badge badge-inca">Sulur Kanopi & Superfood Lestari</span>
-                            <h3>Kacang Inka (Inca Nut)</h3>
+                            <span class="species-badge badge-inca">{{ __('app.inca_badge') }}</span>
+                            <h3>{{ __('app.inca_h3') }}</h3>
                             <span class="scientific">Plukenetia volubilis (Sacha Inchi)</span>
 
                             <p style="color:var(--muted); font-size:15px; line-height:1.6;">
-                                Tanaman merambat abadi asal hutan Amazon yang sangat produktif di iklim tropis Indonesia. Menghasilkan biji berbentuk bintang dengan kandungan Omega 3-6-9 tertinggi di dunia nabati.
+                                {{ __('app.inca_desc') }}
                             </p>
 
                             <ul class="spec-list">
-                                <li><b>Kanopi Hijau Rimbun:</b> Daun menutupi teralis dengan cepat, memperluas permukaan fotosintesis.</li>
-                                <li><b>Siklus Produksi Panjang:</b> Mampu berbuah produktif selama 10–15 tahun tanpa perlu menebang pohon induk.</li>
-                                <li><b>Dampak Sosial Ekonomi:</b> Biji diolah menjadi minyak omega berkualitas tinggi untuk petani lokal.</li>
-                                <li><b>Konservasi Tanah:</b> Tajuk tanaman melindungi tanah dari panas langsung dan menjaga kelembaban mikroklimat.</li>
+                                <li><b>{{ __('app.inca_li1_label') }}</b> {{ __('app.inca_li1_text') }}</li>
+                                <li><b>{{ __('app.inca_li2_label') }}</b> {{ __('app.inca_li2_text') }}</li>
+                                <li><b>{{ __('app.inca_li3_label') }}</b> {{ __('app.inca_li3_text') }}</li>
+                                <li><b>{{ __('app.inca_li4_label') }}</b> {{ __('app.inca_li4_text') }}</li>
                             </ul>
                         </div>
 
                         <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--line);">
-                            <small style="color:var(--muted); display:block; font-size:13px;">Parameter Allometrik: A = 0.00002, B = 1.7, Akar +20%</small>
+                            <small style="color:var(--muted); display:block; font-size:13px;">{{ __('app.inca_params') }}</small>
                         </div>
                     </div>
                 </div>
@@ -951,16 +858,16 @@
 
             <!-- IPCC FORMULA BOX -->
             <div id="sains" class="ipcc-box">
-                <span style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; opacity:.85;">Transparansi Ilmiah</span>
-                <h3>Bagaimana Kami Menghitung Serapan Karbon Pohon Anda?</h3>
+                <span style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; opacity:.85;">{{ __('app.ipcc_tag') }}</span>
+                <h3>{{ __('app.ipcc_h3') }}</h3>
                 <p>
-                    Kami tidak menebak angka serapan karbon. Setiap bulan, angka tinggi (cm) dan berat biomassa pohon dihitung menggunakan rumus <b>Allometrik Kehutanan Standar IPCC (<i>Intergovernmental Panel on Climate Change</i>)</b>:
+                    {!! __('app.ipcc_p') !!}
                 </p>
 
                 <div class="formula-chips">
-                    <div class="f-chip">1. Biomassa Kering = A &times; (cm)<sup>B</sup> &times; (1 + Akar)</div>
-                    <div class="f-chip">2. Kandungan Karbon = Biomassa Kering &times; 47%</div>
-                    <div class="f-chip">3. Ekuivalen CO<sub>2</sub> Diserap = Karbon &times; 3.67 (Rasio molekul 44/12)</div>
+                    <div class="f-chip">{!! __('app.ipcc_chip1') !!}</div>
+                    <div class="f-chip">{!! __('app.ipcc_chip2') !!}</div>
+                    <div class="f-chip">{!! __('app.ipcc_chip3') !!}</div>
                 </div>
             </div>
         </div>
@@ -970,31 +877,31 @@
     <section id="cara-kerja">
         <div class="container">
             <div class="section-header">
-                <span class="section-tag">Alur Program</span>
-                <h2>4 Langkah Mudah Menjadi Penjaga Bumi</h2>
-                <p>Bergabunglah bersama komunitas peduli lingkungan dan nikmati pengalaman memantau pohon adopsi Anda tumbuh setiap bulannya.</p>
+                <span class="section-tag">{{ __('app.how_tag') }}</span>
+                <h2>{{ __('app.how_h2') }}</h2>
+                <p>{{ __('app.how_lead') }}</p>
             </div>
 
             <div class="steps-grid">
                 <div class="step-card">
                     <div class="step-num">1</div>
-                    <h4>Pilih Pohon</h4>
-                    <p>Pilih spesies pohon (Moringa atau Kacang Inka) dan lokasikan adopsi Anda di lahan konservasi kebun kami.</p>
+                    <h4>{{ __('app.step1_h4') }}</h4>
+                    <p>{{ __('app.step1_p') }}</p>
                 </div>
                 <div class="step-card">
                     <div class="step-num">2</div>
-                    <h4>Penanaman & Tag QR</h4>
-                    <p>Tim kebun menanam bibit unggul, mencatat titik plot tanam, dan memasang plat label QR code fisik di pohon.</p>
+                    <h4>{{ __('app.step2_h4') }}</h4>
+                    <p>{{ __('app.step2_p') }}</p>
                 </div>
                 <div class="step-card">
                     <div class="step-num">3</div>
-                    <h4>Inspeksi Bulanan</h4>
-                    <p>Staf lapangan mengukur ukuran fisik, menghitung daun, mengecek hama, dan memotret pohon setiap bulan.</p>
+                    <h4>{{ __('app.step3_h4') }}</h4>
+                    <p>{{ __('app.step3_p') }}</p>
                 </div>
                 <div class="step-card">
                     <div class="step-num">4</div>
-                    <h4>Pantau di Dashboard</h4>
-                    <p>Buka dashboard adopter kapan saja lewat ponsel Anda untuk melihat foto bulanan, kurva tumbuh, dan sertifikat emisi.</p>
+                    <h4>{{ __('app.step4_h4') }}</h4>
+                    <p>{{ __('app.step4_p') }}</p>
                 </div>
             </div>
         </div>
@@ -1004,9 +911,9 @@
     <section id="pohon" style="background:var(--soft);">
         <div class="container">
             <div class="section-header">
-                <span class="section-tag">Koleksi Terverifikasi</span>
-                <h2>Pohon yang Sedang Tumbuh di Kebun Saat Ini</h2>
-                <p>Lihat contoh pohon adopsi yang saat ini sedang aktif dirawat dan dipantau di kebun konservasi Semaya dan Teba.</p>
+                <span class="section-tag">{{ __('app.showcase_tag') }}</span>
+                <h2>{{ __('app.showcase_h2') }}</h2>
+                <p>{{ __('app.showcase_lead') }}</p>
             </div>
 
             <div class="showcase-grid">
@@ -1018,7 +925,7 @@
                                     {{ $t->tree_code }}
                                 </span>
                                 <span class="tree-month-badge">
-                                    Bulan ke-{{ $t->current_month ?? $t->current_week }}
+                                    {{ __('app.month_num', ['n' => $t->current_month ?? $t->current_week]) }}
                                 </span>
                             </div>
 
@@ -1026,19 +933,19 @@
                             <small style="color:var(--muted); font-style:italic;">{{ $t->species->display_name }}</small>
 
                             <div class="showcase-meta">
-                                <div>👤 Adopter: <b>{{ explode(',', $t->adopter_name)[0] }}</b></div>
-                                <div>📍 Plot: <b>{{ $t->plot ?? 'Semaya' }}</b></div>
-                                <div>📅 Ditanam: <b>{{ $t->planted_date->translatedFormat('d M Y') }}</b></div>
+                                <div>👤 {{ __('app.adopter') }}: <b>{{ explode(',', $t->adopter_name)[0] }}</b></div>
+                                <div>📍 {{ __('app.plot') }}: <b>{{ $t->plot ?? 'Semaya' }}</b></div>
+                                <div>📅 {{ __('app.planted') }}: <b>{{ $t->planted_date->translatedFormat('d M Y') }}</b></div>
                             </div>
                         </div>
 
                         @auth
                             <a href="{{ route('tracker.show', ['codeAndToken' => $t->full_code_token]) }}" class="btn btn-alt" style="width:100%; font-size:13px; border-radius:12px;">
-                                Buka Pemantauan Pohon Ini ↗
+                                {{ __('app.open_tree_monitoring') }}
                             </a>
                         @else
                             <a href="{{ route('login') }}" class="btn btn-alt" style="width:100%; font-size:13px; border-radius:12px;">
-                                🔒 Login untuk Memantau ↗
+                                🔒 {{ __('app.login_to_monitor') }}
                             </a>
                         @endauth
                     </div>
@@ -1048,13 +955,67 @@
             <div style="text-align:center; margin-top:36px;">
                 @auth
                     <a href="{{ route('user.dashboard') }}" class="btn btn-lg">
-                        Buka Dashboard Seluruh Pohon Anda 🌿
+                        {{ __('app.open_all_trees_dashboard') }}
                     </a>
                 @else
                     <a href="{{ route('login') }}" class="btn btn-lg">
-                        Masuk untuk Melihat Pohon Anda 🌿
+                        {{ __('app.login_to_view_trees') }}
                     </a>
                 @endauth
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 4B: PROFIL ADOPTER KOMUNITAS -->
+    <section id="adopter-komunitas">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">{{ __('app.public_adopters_preview_tag') }}</span>
+                <h2>{{ __('app.public_adopters_preview_h2') }}</h2>
+                <p>{{ __('app.public_adopters_preview_lead') }}</p>
+            </div>
+
+            @if ($sampleAdopters->isNotEmpty())
+                <div class="showcase-grid">
+                    @foreach ($sampleAdopters as $profile)
+                        <div class="showcase-card">
+                            <div>
+                                <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
+                                    <div style="width:50px; height:50px; border-radius:50%; overflow:hidden; flex-shrink:0; border:2px solid var(--leaf); background:linear-gradient(135deg,#143823,#2E7D47); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:17px;">
+                                        @if ($profile->photo_url)
+                                            <img src="{{ $profile->photo_url }}" alt="{{ $profile->name }}" style="width:100%; height:100%; object-fit:cover; display:block;">
+                                        @else
+                                            <span>{{ $profile->initials }}</span>
+                                        @endif
+                                    </div>
+                                    <div>
+                                        <h4 style="margin:0; font-size:17px;">{{ $profile->name }}</h4>
+                                        <small style="color:var(--muted);">📍 {{ $profile->city ?: __('app.profile_city_empty') }}</small>
+                                    </div>
+                                </div>
+
+                                <p style="font-size:13.5px; color:var(--muted); margin:0 0 12px; line-height:1.5;">
+                                    {{ \Illuminate\Support\Str::limit($profile->bio ?: __('app.profile_bio_empty'), 95) }}
+                                </p>
+                            </div>
+
+                            <div style="display:flex; justify-content:space-between; align-items:center; padding-top:12px; border-top:1px solid var(--line); font-size:13px;">
+                                <span style="font-weight:700; color:var(--forest);">
+                                    🌱 {{ __('app.public_adopters_count_trees', ['count' => $profile->trees->count()]) }}
+                                </span>
+                                <span style="color:var(--muted); font-weight:600;">
+                                    {{ $profile->total_co2_formatted }} CO₂
+                                </span>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+
+            <div style="text-align:center; margin-top:32px;">
+                <a href="{{ route('adopters.public') }}" class="btn btn-lg btn-alt">
+                    👥 {{ __('app.public_adopters_section_btn', ['count' => $totalAdopters]) }}
+                </a>
             </div>
         </div>
     </section>
@@ -1063,13 +1024,13 @@
     <section>
         <div class="container">
             <div class="cta-banner">
-                <h2>Siap Memberi Dampak Nyata bagi Iklim?</h2>
+                <h2>{{ __('app.cta_h2') }}</h2>
                 <p>
-                    Setiap helai daun yang tumbuh adalah jejak kebaikan untuk generasi mendatang. Masuk ke dashboard untuk memantau perkembangan bulanan pohon adopsi Anda.
+                    {{ __('app.cta_p') }}
                 </p>
                 <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
                     <a href="{{ route('login') }}" class="btn btn-lg" style="background:#fff; color:#143823; box-shadow:0 8px 24px rgba(0,0,0,0.15);">
-                        Masuk ke Dashboard Adopter
+                        {{ __('app.cta_btn') }}
                     </a>
                 </div>
             </div>
@@ -1077,53 +1038,7 @@
     </section>
 
     <!-- FOOTER -->
-    <footer>
-        <div class="container">
-            <div class="footer-grid">
-                <div class="footer-col">
-                    <a href="{{ url('/') }}" class="brand" style="font-size:22px; margin-bottom:14px;" title="Ngempu Flora - Beranda">
-                        <span class="brand-badge">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 22v-9"/>
-                                <path d="M9 10a4 4 0 0 1 6 0 4 4 0 0 0 3-1 4 4 0 0 0-1-3 4 4 0 0 0-5-2 4 4 0 0 0-5 2 4 4 0 0 0-1 3 4 4 0 0 0 3 1z"/>
-                                <path d="M7 16l5-3 5 3"/>
-                            </svg>
-                        </span>
-                        <span>Ngempu Flora</span>
-                    </a>
-                    <p style="color:var(--muted); max-width:36ch; font-size:14px; margin:0 0 14px; line-height:1.6;">
-                        Inisiatif pemulihan iklim dan pemantauan serapan karbon berbasis pohon Moringa & Kacang Inka, dikelola secara profesional oleh <b>Yayasan Kedai Masyarakat</b>.
-                    </p>
-                    <small>Lokasi Konservasi: Kebun Semaya & Teba, Bali, Indonesia.</small>
-                </div>
-
-                <div class="footer-col">
-                    <h5>Navigasi Cepat</h5>
-                    <ul>
-                        <li><a href="#krisis">Krisis Iklim</a></li>
-                        <li><a href="#spesies">Moringa & Kacang Inka</a></li>
-                        <li><a href="#sains">Perhitungan Karbon</a></li>
-                        <li><a href="#cara-kerja">Cara Kerja</a></li>
-                        <li><a href="{{ route('tracker.index') }}">Pemantau Pohon (QR)</a></li>
-                    </ul>
-                </div>
-
-                <div class="footer-col">
-                    <h5>Akses Portal</h5>
-                    <ul>
-                        <li><a href="{{ route('login') }}">Masuk Akun Adopter</a></li>
-                        <li><a href="{{ route('login') }}">Login Staf Lapangan / Admin</a></li>
-                        <li><a href="{{ route('admin.dashboard') }}">Panel Dashboard Admin</a></li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="footer-bottom">
-                <div>&copy; {{ date('Y') }} Ngempu Flora — Yayasan Kedai Masyarakat. Hak Cipta Dilindungi.</div>
-                <div>Metodologi Allometrik Karbon Berstandar IPCC.</div>
-            </div>
-        </div>
-    </footer>
+    @include('components.public-footer')
 
 </body>
 </html>

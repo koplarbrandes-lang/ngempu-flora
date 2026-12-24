@@ -38,7 +38,7 @@ class TreeTrackerController extends Controller
         if ($tree) {
             $isOwner = ($tree->user_id === $user->id) || str_contains(strtolower($tree->adopter_name), strtolower($user->name));
             if (!$user->isAdmin() && !$isOwner) {
-                abort(403, 'Anda tidak memiliki hak akses untuk memantau pohon ini.');
+                abort(403, __('app.forbidden_tracker'));
             }
         }
 
@@ -67,7 +67,7 @@ class TreeTrackerController extends Controller
             $tree = $userTrees->first();
         }
 
-        abort_if(!$tree, 404, 'Data pohon tidak ditemukan.');
+        abort_if(!$tree, 404, __('app.tree_not_found'));
 
         $species = $tree->species;
         $measurements = $tree->measurements()->where('is_published', true)->get()->keyBy('week_number');
@@ -85,12 +85,23 @@ class TreeTrackerController extends Controller
             $leafCount = $hasReal ? $real->leaf_count : null;
             $note = $hasReal && !empty($real->note)
                 ? $real->note
-                : ($defaultNotes->get($m)?->note ?? 'Perkembangan pohon berjalan stabil dan optimal pada bulan ini.');
+                : ($defaultNotes->get($m)?->note ?? __('app.default_monthly_note'));
             $photoUrl = $hasReal ? $real->photo_url : null;
             $health = $hasReal ? $real->health : 'good';
 
             $dryBiomass = $this->carbonCalculator->calculateDryBiomass($species, $measurementCm);
             $totalCO2 = $this->carbonCalculator->calculateStandingCO2($species, $measurementCm);
+            $loggedDate = ($hasReal && $real->logged_at)
+                ? $real->logged_at
+                : $tree->planted_date->copy()->addMonths(max(0, $m - 1));
+            $healthLabel = match ($health) {
+                'watch' => __('app.health_watch_short'),
+                'poor' => __('app.health_poor_short'),
+                default => __('app.health_very_good'),
+            };
+            $measurementShort = $measurementCm >= 100
+                ? '~' . rtrim(rtrim(number_format($measurementCm / 100, 2, '.', ''), '0'), '.') . 'm'
+                : rtrim(rtrim(number_format($measurementCm, 1, '.', ''), '0'), '.') . ' cm';
 
             $monthlyData[$m] = [
                 'month' => $m,
@@ -98,13 +109,16 @@ class TreeTrackerController extends Controller
                 'is_unlocked' => $isUnlocked,
                 'has_real' => $hasReal,
                 'measurement_cm' => $measurementCm,
+                'measurement_short' => $measurementShort,
                 'leaf_count' => $leafCount,
                 'note' => $note,
                 'photo_url' => $photoUrl,
                 'health' => $health,
+                'health_label' => $healthLabel,
                 'dry_biomass_kg' => $dryBiomass,
                 'total_co2_kg' => $totalCO2,
                 'total_co2_formatted' => $this->carbonCalculator->formatCO2($totalCO2),
+                'logged_at_month' => $loggedDate->translatedFormat('F Y'),
             ];
         }
 

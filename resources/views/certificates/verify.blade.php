@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Verifikasi Sertifikat — {{ $tree->certificate_number }}</title>
+    <title>{{ __('app.verify_page_title', ['number' => $tree->certificate_number]) }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
@@ -92,62 +92,72 @@
             font-size: 12px;
             color: var(--mut);
         }
+        @media (max-width: 520px) {
+            body { padding: 14px 10px; }
+            .card { padding: 22px 14px; border-radius: 16px; }
+            .detail-table { font-size: 13.5px; }
+            .detail-table td { padding: 8px 6px; word-break: break-word; }
+            .btn { width: 100%; text-align: center; }
+        }
     </style>
 </head>
 <body>
 <div class="wrap">
     <div class="card">
+        <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+            @include('components.lang-switcher')
+        </div>
         <div style="margin-bottom:12px;">
             <img src="{{ asset('images/logo-ngempu-flora.jpg') }}" alt="Logo Ngempu Flora" style="width:58px; height:58px; border-radius:50%; object-fit:cover; box-shadow:0 2px 8px rgba(0,0,0,0.12);">
         </div>
         <div class="seal">✅</div>
-        <h1>Sertifikat Valid & Terverifikasi</h1>
+        <h1>{{ __('app.verify_heading') }}</h1>
         <p style="color:var(--mut); font-size:14px;">
-            Sertifikat adopsi pohon berikut telah terverifikasi dalam sistem resmi <b>Ngempu Flora</b> (Yayasan Kedai Masyarakat).
+            {!! __('app.verify_desc') !!}
         </p>
 
-        <div class="valid-badge">🌱 SERTIFIKAT RESMI DIAKUI</div>
+        <div class="valid-badge">🌱 {{ __('app.verify_badge') }}</div>
 
         <table class="detail-table">
             <tr>
-                <td>No. Sertifikat</td>
+                <td>{{ __('app.verify_cert_no') }}</td>
                 <td><span class="cert-code">{{ $tree->certificate_number }}</span></td>
             </tr>
             <tr>
-                <td>Kode Pohon</td>
+                <td>{{ __('app.verify_tree_code') }}</td>
                 <td>{{ $tree->tree_code }}</td>
             </tr>
             <tr>
-                <td>Nama Adopter</td>
+                <td>{{ __('app.verify_adopter_name') }}</td>
                 <td>{{ $tree->adopter_name }}</td>
             </tr>
             <tr>
-                <td>Spesies Pohon</td>
+                <td>{{ __('app.verify_species') }}</td>
                 <td>{{ $species->name }} <span style="color:var(--mut); font-weight:400;"><i>{{ $species->display_name }}</i></span></td>
             </tr>
             <tr>
-                <td>Tanggal Tanam</td>
-                <td>{{ $tree->planted_date->format('d F Y') }}</td>
+                <td>{{ __('app.verify_planted_date') }}</td>
+                <td>{{ $tree->planted_date->translatedFormat('d F Y') }}</td>
             </tr>
             <tr>
-                <td>Plot / Lokasi</td>
+                <td>{{ __('app.verify_plot') }}</td>
                 <td>{{ $tree->plot ?? 'Semaya' }}</td>
             </tr>
             <tr>
-                <td>Perkembangan</td>
-                <td>Bulan {{ $tree->current_week }} / {{ $tree->total_weeks }}</td>
+                <td>{{ __('app.verify_progress') }}</td>
+                <td>{{ __('app.month_n', ['n' => $tree->current_week]) }} / {{ $tree->total_weeks }}</td>
             </tr>
             <tr>
-                <td>CO₂ Diserap</td>
+                <td>{{ __('app.verify_co2') }}</td>
                 <td>{{ $totalCO2Formatted }}</td>
             </tr>
             @if ($latest)
             <tr>
-                <td>Pengukuran Terakhir</td>
+                <td>{{ __('app.verify_last_measure') }}</td>
                 <td>
                     {{ $latest->measurement_cm }} cm
                     @if ($latest->logged_at)
-                        <span style="color:var(--mut); font-weight:400;">• {{ $latest->logged_at->format('d M Y') }}</span>
+                        <span style="color:var(--mut); font-weight:400;">• {{ $latest->logged_at->translatedFormat('d M Y') }}</span>
                     @endif
                 </td>
             </tr>
@@ -155,12 +165,12 @@
         </table>
 
         <a href="{{ route('tracker.show', ['codeAndToken' => $tree->full_code_token]) }}" class="btn">
-            Pantau Perkembangan Pohon ↗
+            {{ __('app.verify_monitor_btn') }}
         </a>
 
         <div class="footer">
-            Verifikasi dilakukan secara real-time dari database resmi Yayasan Kedai Masyarakat.<br>
-            Diverifikasi: {{ now()->format('d F Y, H:i') }} WIB
+            {{ __('app.verify_footer_note') }}<br>
+            {{ __('app.verify_timestamp_label') }} {{ now()->translatedFormat('d F Y, H:i') }} WIB
         </div>
     </div>
 </div>

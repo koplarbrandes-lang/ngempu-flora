@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Admin Dashboard') — Ngempu Flora</title>
+    <title>@yield('title', __('app.admin_dash_title')) — Ngempu Flora</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
@@ -44,7 +44,7 @@
             }
         }
         * { box-sizing: border-box; }
-        html, body { margin: 0; }
+        html, body { margin: 0; overflow-x: hidden; }
         body {
             background: var(--bg);
             color: var(--ink);
@@ -66,6 +66,7 @@
             align-items: center;
             gap: 10px;
             margin-bottom: 14px;
+            flex-wrap: wrap;
         }
         .brand {
             font-weight: 700;
@@ -88,10 +89,13 @@
             display: flex;
             gap: 6px;
             overflow-x: auto;
-            padding-bottom: 6px;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            padding-bottom: 8px;
             margin-bottom: 18px;
             border-bottom: 1px solid var(--line);
         }
+        nav::-webkit-scrollbar { display: none; }
         nav a {
             font: 600 14px inherit;
             white-space: nowrap;
@@ -152,6 +156,23 @@
             gap: 10px;
             padding: 12px 0;
             border-top: 1px solid var(--line);
+            flex-wrap: wrap;
+        }
+        .tw {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        @media (max-width: 600px) {
+            .wrap { padding: 12px 12px 48px; }
+            .brand { font-size: 16.5px; }
+            .card { padding: 14px; border-radius: 14px; }
+            .grid { gap: 10px; }
+            .stat .n { font-size: 22px; }
+            h1 { font-size: 22px; }
+            nav a { padding: 8px 12px; font-size: 13.5px; }
+        }
+        @media (max-width: 400px) {
+            .grid { grid-template-columns: 1fr; }
         }
         .row:first-of-type { border-top: 0; }
         .btn {
@@ -306,20 +327,26 @@
 <body>
 <div class="wrap">
     <header>
-        <a href="{{ url('/') }}" class="brand" title="Menuju Landing Page Utama Ngempu Flora">
+        <a href="{{ url('/') }}" class="brand" title="{{ __('app.brand_landing_title') }}">
             <img src="{{ asset('images/logo-ngempu-flora.jpg') }}" alt="Logo Ngempu Flora" style="width:34px; height:34px; border-radius:50%; object-fit:cover; box-shadow:0 2px 6px rgba(0,0,0,0.15);">
-            <span>Ngempu Flora — Admin</span>
+            <span>{{ __('app.admin_brand_label') }}</span>
         </a>
-        <div style="display:flex; align-items:center; gap:8px;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+            @include('components.lang-switcher')
             <a href="{{ route('tracker.index') }}" target="_blank" class="pill" style="text-decoration:none;">
-                Lihat Web Adopter ↗
+                {{ __('app.view_adopter_web') }}
             </a>
             @auth
                 <span class="pill">👤 {{ Auth::user()->name }}</span>
                 <form action="{{ route('logout') }}" method="POST" style="margin:0;">
                     @csrf
                     <button type="submit" class="btn alt" style="padding:4px 10px; font-size:12.5px;">
-                        Keluar
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                            <polyline points="16 17 21 12 16 7"/>
+                            <line x1="21" y1="12" x2="9" y2="12"/>
+                        </svg>
+                        <span>{{ __('app.logout') }}</span>
                     </button>
                 </form>
             @endauth
@@ -327,17 +354,24 @@
     </header>
 
     <nav aria-label="Admin sections">
-        <a href="{{ route('admin.dashboard') }}" @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif>Dashboard</a>
-        <a href="{{ route('admin.trees') }}" @if(request()->routeIs('admin.trees*')) aria-current="page" @endif>Daftar Pohon</a>
-        <a href="{{ route('admin.adopters.index') }}" @if(request()->routeIs('admin.adopters*')) aria-current="page" @endif>Daftar Adopter</a>
-        <a href="{{ route('admin.update') }}" @if(request()->routeIs('admin.update')) aria-current="page" @endif>Input Bulanan</a>
-        <a href="{{ route('admin.certificates') }}" @if(request()->routeIs('admin.certificates*')) aria-current="page" @endif>📜 Sertifikat Barcode</a>
-        <a href="{{ route('admin.qr_codes') }}" @if(request()->routeIs('admin.qr_codes')) aria-current="page" @endif>Cetak QR</a>
+        <a href="{{ route('admin.dashboard') }}" @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif>{{ __('app.nav_admin_dashboard') }}</a>
+        <a href="{{ route('admin.trees') }}" @if(request()->routeIs('admin.trees*')) aria-current="page" @endif>{{ __('app.nav_admin_trees') }}</a>
+        <a href="{{ route('admin.species.index') }}" @if(request()->routeIs('admin.species*')) aria-current="page" @endif>{{ __('app.nav_admin_species') }}</a>
+        <a href="{{ route('admin.adopters.index') }}" @if(request()->routeIs('admin.adopters*')) aria-current="page" @endif>{{ __('app.nav_admin_adopters') }}</a>
+        <a href="{{ route('admin.update') }}" @if(request()->routeIs('admin.update')) aria-current="page" @endif>{{ __('app.nav_admin_update') }}</a>
+        <a href="{{ route('admin.certificates') }}" @if(request()->routeIs('admin.certificates*')) aria-current="page" @endif>📜 {{ __('app.nav_admin_certificates') }}</a>
+        <a href="{{ route('admin.qr_codes') }}" @if(request()->routeIs('admin.qr_codes')) aria-current="page" @endif>{{ __('app.nav_admin_qr') }}</a>
     </nav>
 
     @if (session('success'))
         <div class="alert alert-success">
             ✓ {{ session('success') }}
+        </div>
+    @endif
+
+    @if (session('error'))
+        <div class="alert" style="background:var(--badbg); color:var(--bad); border:1px solid var(--bad);">
+            ⚠️ {{ session('error') }}
         </div>
     @endif
 
@@ -348,16 +382,20 @@
 <div id="admin-confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-confirm-title">
     <div class="modal-box">
         <div id="modal-confirm-icon" class="modal-icon danger">⚠️</div>
-        <h3 id="modal-confirm-title" class="modal-title">Konfirmasi Aksi</h3>
-        <p id="modal-confirm-msg" class="modal-message">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
+        <h3 id="modal-confirm-title" class="modal-title">{{ __('app.confirm_action') }}</h3>
+        <p id="modal-confirm-msg" class="modal-message">{{ __('app.confirm_default_msg') }}</p>
         <div class="modal-actions">
-            <button type="button" id="modal-confirm-cancel" class="btn alt">Batal</button>
-            <button type="button" id="modal-confirm-ok" class="btn" style="background:var(--bad);">Lanjutkan</button>
+            <button type="button" id="modal-confirm-cancel" class="btn alt">{{ __('app.cancel') }}</button>
+            <button type="button" id="modal-confirm-ok" class="btn" style="background:var(--bad);">{{ __('app.continue') }}</button>
         </div>
     </div>
 </div>
 
 <script>
+    const T_MODAL_TITLE = @json(__('app.confirm_action'));
+    const T_MODAL_MSG = @json(__('app.confirm_default_msg'));
+    const T_MODAL_OK = @json(__('app.yes_continue'));
+
     // Universal confirmation modal helper for admin actions
     function showAdminConfirm(options = {}) {
         return new Promise((resolve) => {
@@ -370,16 +408,16 @@
 
             if (!modal) {
                 // Fallback to native confirm if modal markup is missing
-                resolve(confirm(options.message || 'Lanjutkan aksi ini?'));
+                resolve(confirm(options.message || T_MODAL_MSG));
                 return;
             }
 
             const type = options.type || 'danger'; // 'danger', 'info', 'warn'
             iconEl.className = 'modal-icon ' + type;
             iconEl.textContent = options.icon || (type === 'danger' ? '🗑️' : (type === 'warn' ? '⚠️' : 'ℹ️'));
-            titleEl.textContent = options.title || 'Konfirmasi Tindakan';
-            msgEl.textContent = options.message || 'Apakah Anda yakin ingin melanjutkan tindakan ini?';
-            okBtn.textContent = options.confirmText || 'Ya, Lanjutkan';
+            titleEl.textContent = options.title || T_MODAL_TITLE;
+            msgEl.textContent = options.message || T_MODAL_MSG;
+            okBtn.textContent = options.confirmText || T_MODAL_OK;
             okBtn.style.background = options.confirmColor || (type === 'danger' ? 'var(--bad)' : 'var(--moss)');
 
             modal.style.display = 'flex';

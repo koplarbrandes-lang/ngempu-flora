@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Cetak Label QR Code')
+@section('title', __('app.qr_page_title'))
 
 @push('styles')
 <style>
@@ -56,10 +56,10 @@
 <section>
     <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
         <div>
-            <h1>Cetak Label QR Code</h1>
-            <p class="fine" style="margin:2px 0 0;">Label siap tempel untuk fisik pohon di lapangan.</p>
+            <h1>{{ __('app.qr_page_title') }}</h1>
+            <p class="fine" style="margin:2px 0 0;">{{ __('app.qr_page_sub') }}</p>
         </div>
-        <button class="btn" onclick="window.print()">🖨️ Cetak / Print Label</button>
+        <button class="btn" onclick="window.print()">{{ __('app.btn_print_qr_labels') }}</button>
     </div>
 
     <div class="labels-grid">
@@ -72,8 +72,8 @@
             </div>
         @empty
             <div class="card" style="grid-column: 1 / -1; text-align:center; padding:36px;">
-                <p class="fine" style="font-size:14.5px; margin-bottom:14px;">Belum ada pohon terdaftar untuk dicetak label QR kodenya.</p>
-                <a href="{{ route('admin.trees.create') }}" class="btn">+ Tambah Pohon Baru</a>
+                <p class="fine" style="font-size:14.5px; margin-bottom:14px;">{{ __('app.qr_empty') }}</p>
+                <a href="{{ route('admin.trees.create') }}" class="btn">{{ __('app.btn_add_tree') }}</a>
             </div>
         @endforelse
     </div>

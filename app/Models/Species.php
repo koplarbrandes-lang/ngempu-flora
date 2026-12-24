@@ -48,6 +48,30 @@ class Species extends Model
     }
 
     /**
+     * Localize species measurement label (e.g. Tinggi -> Height, Panjang Sulur -> Vine Length).
+     */
+    public function getLabelAttribute(?string $value): string
+    {
+        $label = $value ?? 'Tinggi';
+
+        if (app()->getLocale() === 'en') {
+            return match ($label) {
+                'Tinggi' => 'Height',
+                'Panjang Sulur' => 'Vine Length',
+                'Ukuran' => 'Measurement',
+                default => $label,
+            };
+        }
+
+        return match ($label) {
+            'Height' => 'Tinggi',
+            'Vine length', 'Vine Length' => 'Panjang Sulur',
+            'Measurement' => 'Ukuran',
+            default => $label,
+        };
+    }
+
+    /**
      * Fallback expected height (cm) for a given week using the asymptotic growth curve:
      * start + gain * (1 - exp(-week / tau))
      */

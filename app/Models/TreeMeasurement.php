@@ -54,6 +54,15 @@ class TreeMeasurement extends Model
             return null;
         }
 
+        if (str_starts_with($this->photo_path, 'http://') || str_starts_with($this->photo_path, 'https://') || str_starts_with($this->photo_path, 'data:')) {
+            return $this->photo_path;
+        }
+
+        $disk = config('filesystems.media_disk', 'public');
+        if ($disk !== 'public') {
+            return Storage::disk($disk)->url($this->photo_path);
+        }
+
         return '/storage/' . ltrim($this->photo_path, '/');
     }
 }

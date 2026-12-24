@@ -10,6 +10,7 @@ use App\Models\TreeMeasurement;
 use App\Models\User;
 use App\Services\BarcodeService;
 use App\Services\CarbonCalculatorService;
+use App\Services\CertificateService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -21,7 +22,8 @@ class AdminDashboardController extends Controller
 {
     public function __construct(
         protected CarbonCalculatorService $carbonCalculator,
-        protected BarcodeService $barcodeService
+        protected BarcodeService $barcodeService,
+        protected CertificateService $certificateService
     ) {}
 
     /**
@@ -70,7 +72,7 @@ class AdminDashboardController extends Controller
      */
     public function createTree(Request $request): View
     {
-        $species = Species::all();
+        $species = Species::orderBy('name')->get();
         $users = User::where('role', 'user')->orderBy('name')->get();
 
         // Auto-suggest next tree code
@@ -90,6 +92,11 @@ class AdminDashboardController extends Controller
             if ($preUser) {
                 $tree->adopter_name = $preUser->formatted_adopter_name;
             }
+        }
+
+        $preselectedSpeciesId = $request->query('species_id');
+        if ($preselectedSpeciesId) {
+            $tree->species_id = (int) $preselectedSpeciesId;
         }
 
         return view('admin.trees-form', [
@@ -148,7 +155,8 @@ class AdminDashboardController extends Controller
         // Upload initial photo if provided
         $photoPath = null;
         if ($request->hasFile('initial_photo')) {
-            $photoPath = $request->file('initial_photo')->store('tree-logs/' . $tree->tree_code, 'public');
+            $disk = config('filesystems.media_disk', 'public');
+            $photoPath = $request->file('initial_photo')->store('tree-logs/' . $tree->tree_code, $disk);
         }
 
         // If initial measurement or photo was provided, record Month 1
@@ -173,7 +181,11 @@ class AdminDashboardController extends Controller
         }
 
         return redirect()->route('admin.trees')
-            ->with('success', "Pohon baru {$tree->tree_code} ({$species->name}) berhasil didaftarkan untuk {$tree->adopter_name}!");
+            ->with('success', __('app.flash_tree_created', [
+                'code' => $tree->tree_code,
+                'species' => $species->name,
+                'adopter' => $tree->adopter_name,
+            ]));
     }
 
     /**
@@ -181,7 +193,7 @@ class AdminDashboardController extends Controller
      */
     public function editTree(Tree $tree): View
     {
-        $species = Species::all();
+        $species = Species::orderBy('name')->get();
         $users = User::where('role', 'user')->orderBy('name')->get();
 
         return view('admin.trees-form', [
@@ -220,7 +232,7 @@ class AdminDashboardController extends Controller
         ]);
 
         return redirect()->route('admin.trees')
-            ->with('success', "Data pohon {$tree->tree_code} berhasil diperbarui!");
+            ->with('success', __('app.flash_tree_updated', ['code' => $tree->tree_code]));
     }
 
     /**
@@ -233,9 +245,9 @@ class AdminDashboardController extends Controller
 
         $tree->update(['total_weeks' => $newWeeks]);
 
-        $actionText = $delta > 0 ? "ditambahkan menjadi {$newWeeks} bulan" : "dikurangi menjadi {$newWeeks} bulan";
+        $msgKey = $delta > 0 ? 'app.flash_weeks_added' : 'app.flash_weeks_reduced';
         return redirect()->back()
-            ->with('success', "Durasi program untuk {$tree->tree_code} berhasil {$actionText}!");
+            ->with('success', __($msgKey, ['code' => $tree->tree_code, 'weeks' => $newWeeks]));
     }
 
     /**
@@ -247,7 +259,7 @@ class AdminDashboardController extends Controller
         $tree->delete();
 
         return redirect()->route('admin.trees')
-            ->with('success', "Pohon {$code} berhasil dihapus dari sistem.");
+            ->with('success', __('app.flash_tree_deleted', ['code' => $code]));
     }
 
     /**
@@ -263,7 +275,7 @@ class AdminDashboardController extends Controller
 
         if (empty($ids) || !is_array($ids)) {
             return redirect()->route('admin.trees')
-                ->with('error', 'Tidak ada pohon yang dipilih untuk dihapus.');
+                ->with('error', __('app.flash_no_trees_selected'));
         }
 
         $trees = Tree::whereIn('id', $ids)->get();
@@ -274,7 +286,7 @@ class AdminDashboardController extends Controller
         }
 
         return redirect()->route('admin.trees')
-            ->with('success', "Berhasil menghapus {$count} pohon terpilih beserta riwayat pengukurannya.");
+            ->with('success', __('app.flash_bulk_trees_deleted', ['count' => $count]));
     }
 
     /**
@@ -345,7 +357,8 @@ class AdminDashboardController extends Controller
         // Upload photo if present
         $photoPath = null;
         if ($request->hasFile('photo')) {
-            $photoPath = $request->file('photo')->store('tree-logs/' . $tree->tree_code, 'public');
+            $disk = config('filesystems.media_disk', 'public');
+            $photoPath = $request->file('photo')->store('tree-logs/' . $tree->tree_code, $disk);
         }
 
         // Calculate CO2 for this measurement
@@ -386,11 +399,18 @@ class AdminDashboardController extends Controller
             ]);
 
             return redirect()->route('admin.update', ['tree_id' => $tree->id, 'month' => $validated['week_number']])
-                ->with('success', "Data Bulan {$validated['week_number']} untuk {$tree->tree_code} ({$tree->species->name}) berhasil disimpan dan dipublikasikan!");
+                ->with('success', __('app.flash_month_published', [
+                    'month' => $validated['week_number'],
+                    'code' => $tree->tree_code,
+                    'species' => $tree->species->name,
+                ]));
         }
 
         return redirect()->route('admin.update', ['tree_id' => $tree->id, 'month' => $validated['week_number']])
-            ->with('success', "Draft Bulan {$validated['week_number']} untuk {$tree->tree_code} berhasil disimpan.");
+            ->with('success', __('app.flash_month_draft', [
+                'month' => $validated['week_number'],
+                'code' => $tree->tree_code,
+            ]));
     }
 
     /**
@@ -423,9 +443,16 @@ class AdminDashboardController extends Controller
 
         $dryBiomass = $this->carbonCalculator->calculateDryBiomass($species, $measurement);
 
-        $explanation = "{$species->label} {$measurement} cm → estimasi biomassa kering {$dryBiomass} kg (termasuk akar) × 47% karbon × 3.67 = {$this->carbonCalculator->formatCO2($totalCO2)}.";
+        $explanation = __('app.carbon_preview_explanation', [
+            'label' => $species->label,
+            'cm' => $measurement,
+            'biomass' => $dryBiomass,
+            'co2' => $this->carbonCalculator->formatCO2($totalCO2),
+        ]);
         if ($prunedCO2 > 0) {
-            $explanation .= " Bahan pangkasan menambah {$this->carbonCalculator->formatCO2($prunedCO2)}.";
+            $explanation .= __('app.carbon_preview_pruned', [
+                'pruned' => $this->carbonCalculator->formatCO2($prunedCO2),
+            ]);
         }
 
         return response()->json([
@@ -472,17 +499,14 @@ class AdminDashboardController extends Controller
             });
         }
 
-        $trees = $query->get()->map(function (Tree $tree) {
-            $latest = $tree->measurements->sortByDesc('week_number')->first();
-            $measurement = $latest ? $latest->measurement_cm : $tree->species->expectedHeight($tree->current_week);
-            $totalCO2 = $this->carbonCalculator->calculateTotalCO2($tree, $measurement);
-            $tree->carbon_absorbed_formatted = $this->carbonCalculator->formatCO2($totalCO2);
-            $tree->barcode_svg = $this->barcodeService->generateSvg($tree->certificate_number, 36, 1.4, false);
-            return $tree;
-        });
+        $matchedTrees = $query->get();
+
+        // Group trees so 1 adopter with multiple trees receives 1 consolidated certificate
+        $certificates = $this->certificateService->groupTreesByAdopter($matchedTrees);
 
         return view('admin.certificates', [
-            'trees' => $trees,
+            'certificates' => $certificates,
+            'trees' => $matchedTrees,
             'search' => $search,
         ]);
     }
