@@ -845,6 +845,7 @@ class TreeAdoptionTest extends TestCase
 
         $vercelConfig = json_decode((string) file_get_contents(base_path('vercel.json')), true);
         $this->assertIsArray($vercelConfig);
+        $this->assertSame('public', $vercelConfig['outputDirectory'] ?? null);
         $this->assertSame('vercel-php@0.7.4', $vercelConfig['functions']['api/index.php']['runtime'] ?? null);
         $this->assertSame('/tmp/views', $vercelConfig['env']['VIEW_COMPILED_PATH'] ?? null);
         $this->assertSame('cookie', $vercelConfig['env']['SESSION_DRIVER'] ?? null);
